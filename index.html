@@ -175,8 +175,10 @@ async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.
   window.scrollTo(0,0);document.body.classList.remove('locked');  // unlock first: the scrollbar it brings back shifts the column
   // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
   const B=boxRect(),T=$('m').firstElementChild.getBoundingClientRect();
+  // f02 is smaller than the box while it zooms .7->1: show a blurred f02 (same as the page's #bg) around it instead of the cream card
+  const bl=document.createElement('div');bl.style.cssText='position:absolute;inset:-60px;background:url(f02.jpg) center/cover;filter:blur(40px) saturate(1.1);opacity:0';$('sc').prepend(bl);const f01s=$('f01s');
   await tween(1300,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e,w=L(B.w,T.width);u=w/402;
     Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:w+'px',height:w*754/402+'px'});setGrow(1+t*t*9,t);
-    $('sc').style.setProperty('--a',t<.6?1:1-(t-.6)/.4)});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
+    const a=t<.6?1:1-(t-.6)/.4,k=Math.min(1,t/.2);$('sc').style.setProperty('--a',a);f01s.style.opacity=1-k;bl.style.opacity=k*a});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
  $('sc').style.transition='opacity .3s';$('sc').style.opacity=0;setTimeout(()=>$('sc').remove(),350)}
 </script></body></html>
