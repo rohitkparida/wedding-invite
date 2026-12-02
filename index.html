@@ -34,7 +34,7 @@ body.locked{overflow:hidden}
 #box>*{position:absolute}
 #f01s{left:0;top:0;width:100%;height:100%}
 #rev{left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:url(env/heart.png);mask-image:url(env/heart.png);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-#rev img{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+#rev>div{position:absolute;inset:0;transform-origin:0 0}#rev img{position:absolute;left:0;top:0;width:100%;height:100%}
 #scr{touch-action:none;cursor:grab}
 /* f09 spin the wheel */
 .wf{position:relative;container-type:inline-size;aspect-ratio:402/754;overflow:hidden}.wf>img:first-child{width:100%;height:100%;display:block}
@@ -50,7 +50,7 @@ body.locked{overflow:hidden}
 .duty b{font-size:5.4cqw;font-weight:500;color:#323628}
 .duty.on{opacity:1;transform:none}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
-<div id="sc"><div id="box"><img id="f01s" src="f01.jpg" alt=""><div id="rev"><img src="f02.jpg" alt=""></div><canvas id="scr"></canvas></div></div>
+<div id="sc"><div id="box"><img id="f01s" src="f01.jpg" alt=""><div id="rev"><div><img src="f02.jpg" alt=""><img src="f03.jpg" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.png" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{const L=[...Array(30)].map((_,i)=>`env/${String(i).padStart(3,'0')}.webp`).concat(['env/bg.jpg','env/flap.webp','env/body.webp','env/heart.png','wheel/plate.jpg','wheel/disc.webp','wheel/front.webp'],[...Array(12)].map((_,i)=>`f${String(i+1).padStart(2,'0')}.jpg`));
 let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})})).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
@@ -145,7 +145,7 @@ stage.addEventListener('click',async()=>{
 });
 
 // ---- scratch screen (geometry in fold units, 402x754; heart bbox from f01's gold, env/heart.png) ----
-const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // P = couple in f02
+const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=1.15;  // start slightly zoomed in so the art always covers the heart (sand included), settle to 1; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
 heart.src='env/heart.png'; f01i.src='f01.jpg';
 function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
