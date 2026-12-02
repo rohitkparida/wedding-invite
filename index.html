@@ -169,10 +169,10 @@ scr.addEventListener('pointerup',()=>{last=null;check()});
 function check(){if(done)return;const a=sx.getImageData(0,0,scr.width,scr.height).data;let left=0,tot=0;for(let i=3;i<a.length;i+=64){tot++;if(a[i]>40)left++}
   if(left/tot<.25)finish()}  // ~75% of the box scratched (heart fills ~70% of it) -> auto-finish
 async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.opacity=0;await new Promise(r=>setTimeout(r,450));
-  await tween(1300,t=>setGrow(1+t*t*9,t));  // heart grows past the screen edges, f02 settles to full size
   window.scrollTo(0,0);document.body.classList.remove('locked');  // unlock first: the scrollbar it brings back shifts the column
-  // glide the full-screen f02 onto where f02 sits in the scroll column, so the swap doesn't jump
+  // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
   const B=boxRect(),T=$('m').firstElementChild.getBoundingClientRect();
-  await tween(450,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e;Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:L(B.w,T.width)+'px',height:L(B.h,T.width*754/402)+'px'})});
+  await tween(1300,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e,w=L(B.w,T.width);u=w/402;
+    Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:w+'px',height:w*754/402+'px'});setGrow(1+t*t*9,t)});
  $('sc').style.transition='opacity .3s';$('sc').style.opacity=0;setTimeout(()=>$('sc').remove(),350)}
 </script></body></html>
