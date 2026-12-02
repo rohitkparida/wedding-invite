@@ -162,12 +162,15 @@ Promise.all([heart.decode(),f01i.decode()]).then(()=>{layout();paintGold()}).cat
 addEventListener('resize',()=>{if(!done)layout()});
 let last=null, n=0, done=false;
 function scratch(e){const R=scr.getBoundingClientRect(),q=scr.width/R.width,x=(e.clientX-R.left)*q,y=(e.clientY-R.top)*q;
-  sx.lineWidth=36*u*q;sx.lineCap='round';sx.beginPath();sx.moveTo(...(last||[x,y]));sx.lineTo(x,y);sx.stroke();last=[x,y];if(++n%8==0)check()}
+  sx.lineWidth=36*u*q;sx.lineCap='round';sx.beginPath();sx.moveTo(...(last||[x,y]));sx.lineTo(x,y);sx.stroke();if(last){for(let k=1;k<=4;k++)mark(last[0]+(x-last[0])*k/4,last[1]+(y-last[1])*k/4)}else mark(x,y);last=[x,y];if(++n%8==0)check()}
 scr.addEventListener('pointerdown',e=>{scr.setPointerCapture(e.pointerId);last=null;scratch(e)});
 scr.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')scratch(e)});
 scr.addEventListener('pointerup',()=>{last=null;check()});
-function check(){if(done)return;const a=sx.getImageData(0,0,scr.width,scr.height).data;let left=0,tot=0;for(let i=3;i<a.length;i+=64){tot++;if(a[i]>40)left++}
-  if(left/tot<.25)finish()}  // ~75% of the box scratched (heart fills ~70% of it) -> auto-finish
+// coverage on a 24x22 grid along the strokes (getImageData throws on file:// because local images taint the canvas)
+const GW=24,GH=22,grid=new Uint8Array(GW*GH);
+function mark(x,y){const cw=scr.width/GW,ch=scr.height/GH,r=18*u*(scr.width/(HW*u));
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const dx=(i+.5)*cw-x,dy=(j+.5)*ch-y;if(dx*dx+dy*dy<r*r)grid[j*GW+i]=1}}
+function check(){if(done)return;let c=0;for(const v of grid)c+=v;if(c/grid.length>.45)finish()}  // ~75% of the box scratched (heart fills ~70% of it) -> auto-finish
 async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.opacity=0;await new Promise(r=>setTimeout(r,450));
   window.scrollTo(0,0);document.body.classList.remove('locked');  // unlock first: the scrollbar it brings back shifts the column
   // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
