@@ -34,7 +34,8 @@ body.locked{overflow:hidden}
 #box>*{position:absolute}
 #f01s{left:0;top:0;width:100%;height:100%}
 #rev{left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:url(env/heart.png);mask-image:url(env/heart.png);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-#rev>div{position:absolute;inset:0;transform-origin:0 0}#rev img{position:absolute;left:0;top:0;width:100%;height:100%}
+#rev{height:200%!important}/* room for f03 below f02: the box is one fold tall and would clip the sand */
+#rev>div{position:absolute;left:0;top:0;width:100%;height:50%;transform-origin:0 0}#rev img{position:absolute;left:0;top:0;width:100%;height:100%}
 #scr{touch-action:none;cursor:grab}
 /* f09 spin the wheel */
 .wf{position:relative;container-type:inline-size;aspect-ratio:402/754;overflow:hidden}.wf>img:first-child{width:100%;height:100%;display:block}
