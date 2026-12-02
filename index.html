@@ -145,7 +145,7 @@ stage.addEventListener('click',async()=>{
 });
 
 // ---- scratch screen (geometry in fold units, 402x754; heart bbox from f01's gold, env/heart.png) ----
-const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=1.15;  // start slightly zoomed in so the art always covers the heart (sand included), settle to 1; P = couple in f02
+const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // original heart framing; f03 sits under f02 so the sand continues below; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
 heart.src='env/heart.png'; f01i.src='f01.jpg';
 function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
