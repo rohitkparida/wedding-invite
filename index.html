@@ -10,6 +10,7 @@
 html,body{margin:0;background:#e9dfe8}
 html{scroll-snap-type:y mandatory}
 #bg{position:fixed;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.1);transition:background-image .4s}
+@media (max-width:430px){#bg{display:none}}  /* folds fill the screen on phones: the blurred gutter is never seen, so skip its image + blur */
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 main{position:relative;max-width:430px;margin:0 auto}/* side shadow off for now: box-shadow:0 0 40px rgba(0,0,0,.08) */
 main img{display:block;width:100%;height:auto;scroll-snap-align:start;scroll-snap-stop:always}
@@ -62,7 +63,9 @@ let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.
 <script>
 // Folds f01..fNN.webp (f00 = old envelope, replaced by the intro). Gutter = blurred copy of the centred fold.
 const N=13, m=document.getElementById('m'), bg=document.getElementById('bg');
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bg.style.backgroundImage=`url(${e.target.src})`}),{rootMargin:'-50% 0px -50% 0px'});
+// gutter blur only when the 430px column leaves gutters; remember the centred fold so a rotate/resize can fill it at once
+let bgSrc='';const setBg=()=>{if(innerWidth>430&&bgSrc)bg.style.backgroundImage=`url(${bgSrc})`};addEventListener('resize',setBg);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){bgSrc=e.target.src;setBg()}}),{rootMargin:'-50% 0px -50% 0px'});
 const Q=[];let pumping=false;
 function next(){const t=Q.shift();return t?t().then(next):Promise.resolve()}
 function pump(){pumping=true;for(let k=0;k<3;k++)next()}  // 3 at a time: one-by-one was too slow on mobile, guests scrolled into previews
