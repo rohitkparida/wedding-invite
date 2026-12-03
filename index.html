@@ -53,12 +53,12 @@ body.locked{overflow:hidden}
 .duty b{font-size:5.4cqw;font-weight:500;color:#323628}
 .duty.on{opacity:1;transform:none}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
-<div id="sc"><div id="box"><img id="f01s" src="f01.webp" alt=""><div id="rev"><div><img src="f02.webp" alt=""><img src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
+<div id="sc"><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.png" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
-const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]))).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
+const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]))).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{document.querySelectorAll('img[data-src]').forEach(i=>i.src=i.dataset.src);ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
 <div id="intro"><div id="stage">
-  <img id="flap" src="env/flap.webp" alt=""><img id="card" src="f01.webp" alt=""><img id="body" src="env/body.webp" alt="">
+  <img id="flap" data-src="env/flap.webp" alt=""><img id="card" data-src="f01.webp" alt=""><img id="body" data-src="env/body.webp" alt="">
   <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
 </div></div>
 <script>
@@ -131,7 +131,7 @@ const stage=$('stage'), cv=$('seq'), ctx=cv.getContext('2d'), flap=$('flap'), bo
 const frames=[...Array(F)].map(()=>new Image()), src=i=>`env/${String(i).padStart(3,'0')}.webp`;
 frames[0].fetchPriority='high'; frames[0].src=src(0);
 const first=frames[0].decode().then(()=>ctx.drawImage(frames[0],0,0)).catch(()=>{});
-const ready=first.then(()=>Promise.all(frames.slice(1).map((im,i)=>{im.src=src(i+1);return im.decode().catch(()=>{})})));
+const ready=Promise.all([first,window.preloaded]).then(()=>Promise.all(frames.slice(1).map((im,i)=>{im.src=src(i+1);return im.decode().catch(()=>{})})));
 ready.then(loadFolds).then(()=>(window.preloaded||Promise.resolve()).then(()=>{if(!pumping)pump()}));
 
 // card starts hidden behind the body: as tall as the body, centred in it, top at the hinge
@@ -144,7 +144,7 @@ const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();(function k(now)
 
 let started=false;
 stage.addEventListener('click',async()=>{
-  if(started) return; started=true; $('hint').style.opacity=0; await ready; await Promise.all([flap,body,card].map(im=>im.decode().catch(()=>{})));
+  if(started) return; started=true; $('hint').style.opacity=0; await window.preloaded; await ready; await Promise.all([flap,body,card].map(im=>im.decode().catch(()=>{})));
   // 1. play the opening (sped up: 30 frames at 30fps = 1s)
   await new Promise(r=>{const t0=performance.now();(function k(now){const i=Math.max(0,Math.min(F-1,Math.floor((now-t0)/1000*FPS)));const im=frames[i];if(im.complete&&im.naturalWidth){ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0)}i<F-1?requestAnimationFrame(k):r()})(t0)});
   // 2. hand off: held frame -> flap (behind card) + body (in front); pixel-identical, so no pop
@@ -164,7 +164,7 @@ stage.addEventListener('click',async()=>{
 // ---- scratch screen (geometry in fold units, 402x754; heart bbox from f01's gold, env/heart.png) ----
 const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // original heart framing; f03 sits under f02 so the sand continues below; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
-heart.src='env/heart.png'; f01i.src='f01.webp';
+window.preloaded.then(()=>{heart.src='env/heart.png'; f01i.src='f01.webp'});  // after the envelope: don't compete with it
 function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
 let u=1, g=1, tt=0;
 function layout(){const B=boxRect();u=B.w/402;Object.assign(box.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});
@@ -175,7 +175,7 @@ function setGrow(gr,t){g=gr;tt=t;const w=HW*u*gr,h=HH*u*gr,ms=`${w}px ${h}px`,mp
 function paintGold(){const d=devicePixelRatio||1;scr.width=Math.round(HW*u*d);scr.height=Math.round(HH*u*d);
   sx.globalCompositeOperation='source-over';sx.drawImage(f01i,HX*3,HY*3,HW*3,HH*3,0,0,scr.width,scr.height);
   sx.globalCompositeOperation='destination-in';sx.drawImage(heart,0,0,scr.width,scr.height);sx.globalCompositeOperation='destination-out'}
-Promise.all([heart.decode(),f01i.decode()]).then(()=>{layout();paintGold()}).catch(()=>{});
+window.preloaded.then(()=>Promise.all([heart.decode(),f01i.decode()])).then(()=>{layout();paintGold()}).catch(()=>{});
 addEventListener('resize',()=>{if(!done)layout()});
 let last=null, n=0, done=false;
 function scratch(e){const R=scr.getBoundingClientRect(),q=scr.width/R.width,x=(e.clientX-R.left)*q,y=(e.clientY-R.top)*q;
