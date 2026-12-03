@@ -5,7 +5,8 @@
      Old version: index_v1.html. -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Board preview</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#e9dfe8}
 html{scroll-snap-type:y mandatory}
@@ -20,7 +21,7 @@ body.locked{overflow:hidden}
 /* intro: a phone-shaped stage, same column as the folds */
 #ld{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f3ede6;transition:opacity .5s}#ld i{display:block;width:120px;height:1px;background:rgba(142,82,62,.2);overflow:hidden}#ld i b{display:block;height:100%;width:0;background:#8e523e;transition:width .2s}#ld span{font:italic 400 15px 'Cormorant Infant',Georgia,serif;color:#8e523e;letter-spacing:.04em}
 #ld span::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-#intro{position:fixed;inset:0;z-index:10;display:flex;justify-content:center;align-items:center;background:#f3ede6 url(env/bg.jpg) center/cover;transition:opacity .4s}
+#intro{position:fixed;inset:0;z-index:10;display:flex;justify-content:center;align-items:center;background:#f3ede6 url(env/bg.webp) center/cover;transition:opacity .4s}
 #stage{position:relative;width:min(100vw,430px);aspect-ratio:9/16;max-height:100vh;cursor:pointer}
 #stage>*{position:absolute;left:0;top:0;width:100%;height:100%}
 #seq{z-index:3}
@@ -54,8 +55,8 @@ body.locked{overflow:hidden}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
 <div id="sc"><div id="box"><img id="f01s" src="f01.webp" alt=""><div id="rev"><div><img src="f02.webp" alt=""><img src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.png" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
-<script>(()=>{const L=[...Array(30)].map((_,i)=>`env/${String(i).padStart(3,'0')}.webp`).concat(['env/bg.jpg','env/flap.webp','env/body.webp','env/heart.png','f01.webp','f02.webp','f03.webp','f04.webp']);  // only the first screens; later folds stream in after (thumb t/fNN.webp first, then full, in scroll order)
-let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(document.fonts.ready)).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
+<script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
+const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]))).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
 <div id="intro"><div id="stage">
   <img id="flap" src="env/flap.webp" alt=""><img id="card" src="f01.webp" alt=""><img id="body" src="env/body.webp" alt="">
   <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
@@ -143,7 +144,7 @@ const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();(function k(now)
 
 let started=false;
 stage.addEventListener('click',async()=>{
-  if(started) return; started=true; $('hint').style.opacity=0; await ready;
+  if(started) return; started=true; $('hint').style.opacity=0; await ready; await Promise.all([flap,body,card].map(im=>im.decode().catch(()=>{})));
   // 1. play the opening (sped up: 30 frames at 30fps = 1s)
   await new Promise(r=>{const t0=performance.now();(function k(now){const i=Math.max(0,Math.min(F-1,Math.floor((now-t0)/1000*FPS)));const im=frames[i];if(im.complete&&im.naturalWidth){ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0)}i<F-1?requestAnimationFrame(k):r()})(t0)});
   // 2. hand off: held frame -> flap (behind card) + body (in front); pixel-identical, so no pop
