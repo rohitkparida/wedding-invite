@@ -5,15 +5,20 @@
      Old version: index_v1.html. -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Board preview</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="cormorant-infant-italic.woff2" crossorigin><style>@font-face{font-family:"Cormorant Infant";font-style:italic;font-weight:400 500;font-display:swap;src:url(cormorant-infant-italic.woff2) format("woff2")}</style>
+<link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high">
 <style>
 html,body{margin:0;background:#e9dfe8}
 html{scroll-snap-type:y mandatory}
 #bg{position:fixed;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.1);transition:background-image .4s}
 @media (max-width:430px){#bg{display:none}}  /* folds fill the screen on phones: the blurred gutter is never seen, so skip its image + blur */
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
-main{position:relative;max-width:430px;margin:0 auto}/* side shadow off for now: box-shadow:0 0 40px rgba(0,0,0,.08) */
+main{position:relative;max-width:430px;margin:0 auto}
+
+
+
+
+@media (min-width:431px){main{max-width:calc(100svh*1206/2262)}}  /* desktop: one fold = window height, so the next fold never peeks in *//* side shadow off for now: box-shadow:0 0 40px rgba(0,0,0,.08) */
 main img{display:block;width:100%;height:auto;scroll-snap-align:start;scroll-snap-stop:always}
 main .wf{scroll-snap-align:start;scroll-snap-stop:always}main .wf img{scroll-snap-align:none}
 body.locked{overflow:hidden}
@@ -54,9 +59,9 @@ body.locked{overflow:hidden}
 .duty.on{opacity:1;transform:none}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
 <div id="sc"><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
-<div id="ld"><img src="logo.png" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
+<div id="ld"><img src="logo.webp" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
-const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]),new Promise(r=>setTimeout(r,1000)))).then(()=>new Promise(r=>setTimeout(r,250)))  /* loader shows at least 1s */.then(()=>{document.querySelectorAll('img[data-src]').forEach(i=>i.src=i.dataset.src);ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
+const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]),new Promise(r=>setTimeout(r,1000)))).then(()=>new Promise(r=>setTimeout(r,250)))  /* loader shows at least 1s */.then(()=>{['flap','body','card'].forEach(id=>{const i=document.getElementById(id);i.src=i.dataset.src});ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
 <div id="intro"><div id="stage">
   <img id="flap" data-src="env/flap.webp" alt=""><img id="card" data-src="f01.webp" alt=""><img id="body" data-src="env/body.webp" alt="">
   <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
@@ -87,10 +92,10 @@ function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padS
 const DUTIES=['Bring the Vibes','Bring the Laughs','First one on the dancefloor','Reel director','Spin Again','Last to leave the dance floor','Chief snack inspector','Serving Looks'];
 function wheelFold(im){
   const d=document.createElement('div');d.className='wf';d.appendChild(im);
-  const pc=(x,y,w,h)=>`left:${x/4.02}%;top:${y/7.54}%;width:${w/4.02}%;height:${h/7.54}%`;
-  d.insertAdjacentHTML('beforeend',`<img src="wheel/plate.jpg" alt="" style="${pc(0,250,402,504)};clip-path:inset(.9% 0 0 0)">
-    <div class="wsh" style="${pc(18,293,366,366)}"><div class="disc" style="position:absolute;inset:0"><img src="wheel/disc.webp" alt="">${DUTIES.map((t,k)=>`<span style="transform:rotate(${k*45}deg) translateY(-33.7cqw)"><b>${t}</b></span>`).join('')}</div></div><img class="hub" src="wheel/hub.png" alt="" style="${pc(182,457,38,38)}">
-    <div class="dsh" style="${pc(272,706,111,18)}"></div><img class="front" src="wheel/front.webp" alt="" style="${pc(0,250,402,504)}">
+  const pc=(x,y,w,h)=>`left:${x/4.02}%;top:${y/7.54}%;width:${w/4.02}%;height:${h/7.54}%`, DY=16; // DY: art (sea, wheel, dog) sits this much lower = more sky; title, SPIN and the fold's bottom edge stay put
+  d.insertAdjacentHTML('beforeend',`<img src="wheel/plate.jpg" alt="" style="${pc(0,250,402,504)};clip-path:inset(.9% 0 0 0)"><img src="wheel/plate.jpg" alt="" style="${pc(0,250+DY,402,504)};-webkit-mask:linear-gradient(#0000 1%,#000 6%,#000 84%,#0000 94%);mask:linear-gradient(#0000 1%,#000 6%,#000 84%,#0000 94%)">
+    <div class="wsh" style="${pc(18,293+DY,366,366)}"><div class="disc" style="position:absolute;inset:0"><img src="wheel/disc.webp" alt="">${DUTIES.map((t,k)=>`<span style="transform:rotate(${k*45}deg) translateY(-33.7cqw)"><b>${t}</b></span>`).join('')}</div></div><img class="hub" src="wheel/hub.png" alt="" style="${pc(182,457+DY,38,38)}">
+    <div class="dsh" style="${pc(272,706+DY,111,18)}"></div><img class="front" src="wheel/front.webp" alt="" style="${pc(0,250+DY,402,504)}">
     <button class="spin" aria-label="Spin the wheel" style="${pc(138,212,126,39)}"></button><div class="duty" style="top:${206/7.54}%"></div>`);
   const disc=d.querySelector('.disc'),btn=d.querySelector('.spin'),out=d.querySelector('.duty');let rot=0,busy=false;
   async function spin(){if(busy)return;busy=true;out.classList.remove('on');
@@ -131,8 +136,14 @@ const stage=$('stage'), cv=$('seq'), ctx=cv.getContext('2d'), flap=$('flap'), bo
 const frames=[...Array(F)].map(()=>new Image()), src=i=>`env/${String(i).padStart(3,'0')}.webp`;
 frames[0].fetchPriority='high'; frames[0].src=src(0);
 const first=frames[0].decode().then(()=>ctx.drawImage(frames[0],0,0)).catch(()=>{});
-const ready=Promise.all([first,window.preloaded]).then(()=>Promise.all(frames.slice(1).map((im,i)=>{im.src=src(i+1);return im.decode().catch(()=>{})})));
-ready.then(loadFolds).then(()=>(window.preloaded||Promise.resolve()).then(()=>{if(!pumping)pump()}));
+// 24 evenly spaced frames (incl. first and last) are enough to play at 24fps; the other 6 only fill in once the intro images are in
+const BASE=new Set([...Array(24)].map((_,k)=>Math.round(k*(F-1)/23))), load=i=>{frames[i].src=src(i);return frames[i].decode().catch(()=>{})};
+const ready=Promise.all([first,window.preloaded]).then(()=>Promise.all([...BASE].filter(i=>i).map(load)));
+// download in order of use: intro (frames, flap, body, card) first, then the scratch screen's covers
+const introReady=ready.then(()=>Promise.all([flap,body,card].map(im=>im.decode().catch(()=>{}))));
+introReady.then(()=>{if(frames.length)for(let i=1;i<F;i++)if(!BASE.has(i))load(i)});
+introReady.then(()=>document.querySelectorAll('#sc img[data-src]').forEach(i=>i.src=i.dataset.src));
+introReady.then(loadFolds).then(()=>(window.preloaded||Promise.resolve()).then(()=>{if(!pumping)pump()}));
 
 // card starts hidden behind the body: as tall as the body, centred in it, top at the hinge
 function placeCard(){
@@ -146,7 +157,7 @@ let started=false;
 stage.addEventListener('click',async()=>{
   if(started) return; started=true; $('hint').style.opacity=0; await window.preloaded; await ready; await Promise.all([flap,body,card].map(im=>im.decode().catch(()=>{})));
   // 1. play the opening (sped up: 30 frames at 30fps = 1s)
-  await new Promise(r=>{const t0=performance.now();(function k(now){const i=Math.max(0,Math.min(F-1,Math.floor((now-t0)/1000*FPS)));const im=frames[i];if(im.complete&&im.naturalWidth){ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0)}i<F-1?requestAnimationFrame(k):r()})(t0)});
+  await new Promise(r=>{const t0=performance.now();(function k(now){const i=Math.max(0,Math.min(F-1,Math.floor((now-t0)/1000*FPS)));let j=i;while(j>0&&!(frames[j].complete&&frames[j].naturalWidth))j--;const im=frames[j];if(im.complete&&im.naturalWidth){ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0)}i<F-1?requestAnimationFrame(k):r()})(t0)});
   // 2. hand off: held frame -> flap (behind card) + body (in front); pixel-identical, so no pop
   placeCard(); flap.style.opacity=body.style.opacity=1; cv.style.opacity=0;
   // free the 30 decoded frames (~250 MB) + the 1080x1920 canvas: iOS Safari evicts fold images under that memory pressure
