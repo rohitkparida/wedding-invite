@@ -145,6 +145,8 @@ stage.addEventListener('click',async()=>{
   await new Promise(r=>{const t0=performance.now();(function k(now){const i=Math.max(0,Math.min(F-1,Math.floor((now-t0)/1000*FPS)));const im=frames[i];if(im.complete&&im.naturalWidth){ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0)}i<F-1?requestAnimationFrame(k):r()})(t0)});
   // 2. hand off: held frame -> flap (behind card) + body (in front); pixel-identical, so no pop
   placeCard(); flap.style.opacity=body.style.opacity=1; cv.style.opacity=0;
+  // free the 30 decoded frames (~250 MB) + the 1080x1920 canvas: iOS Safari evicts fold images under that memory pressure
+  frames.forEach(im=>{im.removeAttribute('src')});frames.length=0;cv.width=cv.height=0;
   await tween(180,t=>{card.style.opacity=t});  // card fades in fast inside the pocket (no pop)
   // 3. envelope (flap + body) slides down, card stays
   const drop=stage.clientHeight*1.05;
