@@ -51,25 +51,25 @@ body.locked{overflow:hidden}
 .duty b{font-size:5.4cqw;font-weight:500;color:#323628}
 .duty.on{opacity:1;transform:none}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
-<div id="sc"><div id="box"><img id="f01s" src="f01.jpg" alt=""><div id="rev"><div><img src="f02.jpg" alt=""><img src="f03.jpg" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
+<div id="sc"><div id="box"><img id="f01s" src="f01.webp" alt=""><div id="rev"><div><img src="f02.webp" alt=""><img src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.png" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
-<script>(()=>{const L=[...Array(30)].map((_,i)=>`env/${String(i).padStart(3,'0')}.webp`).concat(['env/bg.jpg','env/flap.webp','env/body.webp','env/heart.png','wheel/plate.jpg','wheel/disc.webp','wheel/front.webp','wheel/hub.png'],[...Array(12)].map((_,i)=>`f${String(i+1).padStart(2,'0')}.jpg`),[...Array(12)].map((_,i)=>`petals/p${i}.webp`));
+<script>(()=>{const L=[...Array(30)].map((_,i)=>`env/${String(i).padStart(3,'0')}.webp`).concat(['env/bg.jpg','env/flap.webp','env/body.webp','env/heart.png','wheel/plate.jpg','wheel/disc.webp','wheel/front.webp','wheel/hub.png'],[...Array(12)].map((_,i)=>`f${String(i+1).padStart(2,'0')}.webp`),[...Array(12)].map((_,i)=>`petals/p${i}.webp`));
 let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(document.fonts.ready)).then(()=>new Promise(r=>setTimeout(r,250))).then(()=>{ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
 <div id="intro"><div id="stage">
-  <img id="flap" src="env/flap.webp" alt=""><img id="card" src="f01.jpg" alt=""><img id="body" src="env/body.webp" alt="">
+  <img id="flap" src="env/flap.webp" alt=""><img id="card" src="f01.webp" alt=""><img id="body" src="env/body.webp" alt="">
   <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
 </div></div>
 <script>
 // Folds f01..fNN.jpg (f00 = old envelope, replaced by the intro). Gutter = blurred copy of the centred fold.
 const N=13, m=document.getElementById('m'), bg=document.getElementById('bg');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bg.style.backgroundImage=`url(${e.target.src})`}),{rootMargin:'-50% 0px -50% 0px'});
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image();im.loading=i<3?'eager':'lazy';im.src=`f${String(i).padStart(2,'0')}.jpg`;if(i==9){m.appendChild(wheelFold(im));io.observe(im);continue}
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image();im.loading=i<3?'eager':'lazy';im.src=`f${String(i).padStart(2,'0')}.webp`;if(i==9){m.appendChild(wheelFold(im));io.observe(im);continue}
     const hot=HOT[i];if(hot){const d=document.createElement('div');d.style.position='relative';d.appendChild(im);
     const a=document.createElement('a');if(hot.fn){a.href='#';a.onclick=e=>{e.preventDefault();hot.fn()}}else{a.href=hot.href;a.target='_blank';a.rel='noopener'}a.setAttribute('aria-label',hot.label);
     Object.assign(a.style,{position:'absolute',left:hot.r[0]/4.02+'%',top:hot.r[1]/7.54+'%',width:hot.r[2]/4.02+'%',height:hot.r[3]/7.54+'%',borderRadius:'999px'});
     d.appendChild(a);m.appendChild(d)}else m.appendChild(im);io.observe(im)}}
 // ---- f09 spin the wheel (layers from web-art/wheelspin via tools/layers.py; fold units 402x754) ----
-// plate (wheel removed) covers y 250..754 of f09.jpg (hides the baked wheel+labels); disc spins about (201,476); front = pointer, flowers, dog
+// plate (wheel removed) covers y 250..754 of f09.webp (hides the baked wheel+labels); disc spins about (201,476); front = pointer, flowers, dog
 const DUTIES=['Bring the Vibes','Bring the Laughs','First one on the dancefloor','Reel director','Spin Again','Last to leave the dance floor','Chief snack inspector','Serving Looks'];
 function wheelFold(im){
   const d=document.createElement('div');d.className='wf';d.appendChild(im);
@@ -94,7 +94,7 @@ let pcv=null,pets=[],praf=0;
 function petalShower(){
   if(!pcv){pcv=document.createElement('canvas');pcv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;transition:opacity .5s';document.body.appendChild(pcv);
     // fade out and stop once Anand Karaj is mostly scrolled away
-    addEventListener('scroll',()=>{if(!pets.length)return;const f=document.querySelector('#m img[src$="f07.jpg"]').getBoundingClientRect(),vis=(Math.min(f.bottom,innerHeight)-Math.max(f.top,0))/innerHeight;
+    addEventListener('scroll',()=>{if(!pets.length)return;const f=document.querySelector('#m img[src$="f07.webp"]').getBoundingClientRect(),vis=(Math.min(f.bottom,innerHeight)-Math.max(f.top,0))/innerHeight;
       if(vis<.4&&pcv.style.opacity!=='0'){pcv.style.opacity=0;clearTimeout(pcv.t);pcv.t=setTimeout(()=>{if(pcv.style.opacity==='0')pets=[]},550)}},{passive:true})}
   pcv.style.opacity=1;
   const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;pcv.width=W*d;pcv.height=H*d;
@@ -148,7 +148,7 @@ stage.addEventListener('click',async()=>{
 // ---- scratch screen (geometry in fold units, 402x754; heart bbox from f01's gold, env/heart.png) ----
 const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // original heart framing; f03 sits under f02 so the sand continues below; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
-heart.src='env/heart.png'; f01i.src='f01.jpg';
+heart.src='env/heart.png'; f01i.src='f01.webp';
 function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
 let u=1, g=1, tt=0;
 function layout(){const B=boxRect();u=B.w/402;Object.assign(box.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});
@@ -177,7 +177,7 @@ async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.
   // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
   const B=boxRect(),T=$('m').firstElementChild.getBoundingClientRect();
   // f02 is smaller than the box while it zooms .7->1: show a blurred f02 (same as the page's #bg) around it instead of the cream card
-  const bl=document.createElement('div');bl.style.cssText='position:absolute;inset:-60px;background:url(f02.jpg) center/cover;filter:blur(40px) saturate(1.1);opacity:0';$('sc').prepend(bl);const f01s=$('f01s');
+  const bl=document.createElement('div');bl.style.cssText='position:absolute;inset:-60px;background:url(f02.webp) center/cover;filter:blur(40px) saturate(1.1);opacity:0';$('sc').prepend(bl);const f01s=$('f01s');
   await tween(1300,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e,w=L(B.w,T.width);u=w/402;
     Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:w+'px',height:w*754/402+'px'});setGrow(1+t*t*9,t);
     const a=t<.6?1:1-(t-.6)/.4,k=Math.min(1,t/.2);$('sc').style.setProperty('--a',a);f01s.style.opacity=1-k;bl.style.opacity=k*a});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
