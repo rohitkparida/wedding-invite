@@ -63,7 +63,9 @@ let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.
 // Folds f01..fNN.jpg (f00 = old envelope, replaced by the intro). Gutter = blurred copy of the centred fold.
 const N=13, m=document.getElementById('m'), bg=document.getElementById('bg');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bg.style.backgroundImage=`url(${e.target.src})`}),{rootMargin:'-50% 0px -50% 0px'});
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image();im.loading=i<3?'eager':'lazy';im.src=`f${String(i).padStart(2,'0')}.webp`;if(i==9){m.appendChild(wheelFold(im));io.observe(im);continue}
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),src=`f${String(i).padStart(2,'0')}.webp`;let tries=0;
+    // iOS Safari: lazy imgs added after load sometimes error out -> "?" icon. Load eagerly (loader already cached them), hide until loaded, retry on error.
+    im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=src+'?r='+tries,600*tries)};im.src=src;if(i==9){m.appendChild(wheelFold(im));io.observe(im);continue}
     const hot=HOT[i];if(hot){const d=document.createElement('div');d.style.position='relative';d.appendChild(im);
     const a=document.createElement('a');if(hot.fn){a.href='#';a.onclick=e=>{e.preventDefault();hot.fn()}}else{a.href=hot.href;a.target='_blank';a.rel='noopener'}a.setAttribute('aria-label',hot.label);
     Object.assign(a.style,{position:'absolute',left:hot.r[0]/4.02+'%',top:hot.r[1]/7.54+'%',width:hot.r[2]/4.02+'%',height:hot.r[3]/7.54+'%',borderRadius:'999px'});
