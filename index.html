@@ -18,7 +18,8 @@
 html,body{margin:0;background:#e9dfe8}
 html{scroll-snap-type:y mandatory}
 #bg{position:fixed;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.1);transition:background-image .4s}
-@media (max-width:430px){#bg{display:none}}  /* folds fill the screen on phones: the blurred gutter is never seen, so skip its image + blur */
+@media (max-width:430px){#bg,.eg{display:none}}
+.eg{position:fixed;top:0;height:100svh;width:50vw;display:none}#egL{left:0}#egR{right:0}.eg.on{display:block}  /* side bands: the wide's outer 16px stretched (edgeBands), so the band continues the edge colour */  /* folds fill the screen on phones: the blurred gutter is never seen, so skip its image + blur */
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 main{position:relative;max-width:430px;margin:0 auto}
 
@@ -71,7 +72,7 @@ body.locked{overflow:hidden}
 /* fold edge transition (transparent method): the fold image fades out over its outer TR px (of 1206); the unmodified wide below shows through. Widths are page-only, no rebuild. */
 .wxm{--trl:4.15%;--trr:4.15%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent)}}
 @media (max-width:430px){.wx{display:none}}
-</style></head><body class="locked"><div id="bg"></div><main id="m"></main>
+</style></head><body class="locked"><div id="bg"></div><canvas class="eg" id="egL"></canvas><canvas class="eg" id="egR"></canvas><main id="m"></main>
 <div id="sc"><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.webp" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
@@ -85,7 +86,9 @@ const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById(
 const N=13, m=document.getElementById('m'), bg=document.getElementById('bg');
 // gutter blur only when the 430px column leaves gutters; remember the centred fold so a rotate/resize can fill it at once
 let bgSrc='';const setBg=()=>{if(innerWidth>430&&bgSrc)bg.style.backgroundImage=`url(${bgSrc})`};addEventListener('resize',setBg);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){bgSrc=e.target.src;setBg()}}),{rootMargin:'-50% 0px -50% 0px'});
+// side bands from the wide's own edge columns (no extra files): 16px strip -> tiny canvas, CSS stretches it smoothly
+const EDGE={};function edgeBands(w){for(const [id,sx] of [['egL',0],['egR',w.naturalWidth-16]]){const c=document.getElementById(id);c.width=8;c.height=48;c.getContext('2d').drawImage(w,sx,0,16,w.naturalHeight,0,0,8,48);c.classList.add('on')}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){bgSrc=e.target.src;setBg();const f=e.target.dataset.f;if(EDGE[f])edgeBands(EDGE[f]);else document.querySelectorAll('.eg').forEach(c=>c.classList.remove('on'))}}),{rootMargin:'-50% 0px -50% 0px'});
 const Q=[];let pumping=false;
 function next(){const t=Q.shift();return t?t().then(next):Promise.resolve()}
 function pump(){pumping=true;for(let k=0;k<3;k++)next()}  // 3 at a time: one-by-one was too slow on mobile, guests scrolled into previews
@@ -98,7 +101,7 @@ const TR={2:[50,50],4:[50,50],5:[50,50],6:[50,50],7:[50,50],8:[50,50],9:[50,50],
 const WIDE={};[2,3,4,5,6,7,8,9,10,11,12].forEach(i=>WIDE[i]=`w/f${String(i).padStart(2,'0')}.webp`+(/^(localhost|127.0.0.1)$/.test(location.hostname)?`?v=${Date.now()}`:''));
 function wideFold(im,i){if(innerWidth<=430||!WIDE[i])return;const w=new Image();w.className='wx';w.alt='';
   const pos=()=>{const r=im.getBoundingClientRect(),mr=m.getBoundingClientRect();w.style.top=(r.top-mr.top)+'px';w.style.height=r.height+'px'};
-  w.onload=()=>{pos();w.classList.add('on');if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
+  w.onload=()=>{pos();w.classList.add('on');EDGE[i]=w;if(Math.abs(im.getBoundingClientRect().top)<innerHeight/2)edgeBands(w);if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
   (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();w.src=WIDE[i]})}
 function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1205`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
