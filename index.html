@@ -4,7 +4,14 @@
      Intro assets in env/: 000-029.webp = keyed Omni clip A (web-art/env1/sep, keyvid.py seq=30), flap.webp / body.webp = held last frame split at the hinge.
      Old version: index_v1.html. -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Board preview</title>
+<title>Paarth &amp; Ehsaas · 29–31 March 2027</title>
+<meta name="description" content="Paarth &amp; Ehsaas · 29–31 March 2027 · Hua Hin, Thailand">
+<meta property="og:title" content="Paarth &amp; Ehsaas">
+<meta property="og:description" content="29–31 March 2027 · Hua Hin, Thailand">
+<meta property="og:image" content="https://ehsaas-and-paarth.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ehsaas-and-paarth.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" href="cormorant-infant-italic.woff2" crossorigin><style>@font-face{font-family:"Cormorant Infant";font-style:italic;font-weight:400 500;font-display:swap;src:url(cormorant-infant-italic.woff2) format("woff2")}</style>
 <link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high">
 <style>
@@ -57,6 +64,13 @@ body.locked{overflow:hidden}
 .duty{left:8%;width:84%;text-align:center;font:italic 400 4.2cqw/1.25 'Cormorant Infant',Georgia,serif;color:#8e523e;background:rgba(255,250,245,.92);border-radius:999px;padding:1.2cqw 0;opacity:0;transform:translateY(-4px);transition:.4s;pointer-events:none}
 .duty b{font-size:5.4cqw;font-weight:500;color:#323628}
 .duty.on{opacity:1;transform:none}
+
+/* wide.html test: desktop side extensions (only f04 so far) */
+@media (min-width:431px){html,body{overflow-x:clip}main{z-index:1}
+.wx{position:absolute;left:50%;transform:translateX(-50%);height:calc(100svh);width:auto;max-width:none;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}.wx.on{opacity:1}
+/* fold edge transition (transparent method): the fold image fades out over its outer TR px (of 1206); the unmodified wide below shows through. Widths are page-only, no rebuild. */
+.wxm{--trl:4.15%;--trr:4.15%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent)}}
+@media (max-width:430px){.wx{display:none}}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
 <div id="sc"><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
 <div id="ld"><img src="logo.webp" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
@@ -78,15 +92,23 @@ function pump(){pumping=true;for(let k=0;k<3;k++)next()}  // 3 at a time: one-by
 function full(im,src){return()=>new Promise(res=>{const f=new Image();let k=0;f.onload=()=>{im.src=f.src;res()};f.onerror=()=>{if(++k<4)setTimeout(()=>f.src=src+'?r='+k,600*k);else res()};f.src=src})}
 // a thumbed fold that nears the viewport jumps to the front of the queue
 const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);const k=Q.indexOf(e.target._job);if(k>0){Q.splice(k,1);Q.unshift(e.target._job)}}),{rootMargin:'150% 0px'});
+
+// per-fold transition width in fold px (of 1206), [left,right]; page-only (transparent method), tune freely
+const TR={2:[50,50],4:[50,50],5:[50,50],6:[50,50],7:[50,50],8:[50,50],9:[50,50],10:[50,50],11:[50,50],12:[50,200]};
+const WIDE={};[2,3,4,5,6,7,8,9,10,11,12].forEach(i=>WIDE[i]=`w/f${String(i).padStart(2,'0')}.webp`+(/^(localhost|127.0.0.1)$/.test(location.hostname)?`?v=${Date.now()}`:''));
+function wideFold(im,i){if(innerWidth<=430||!WIDE[i])return;const w=new Image();w.className='wx';w.alt='';
+  const pos=()=>{const r=im.getBoundingClientRect(),mr=m.getBoundingClientRect();w.style.top=(r.top-mr.top)+'px';w.style.height=r.height+'px'};
+  w.onload=()=>{pos();w.classList.add('on');if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
+  (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();w.src=WIDE[i]})}
 function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
     const first=i<5?src:`t/f${nn}.webp`;im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=first+'?r='+tries,600*tries)};im.src=first;
     if(i>=5){im._job=full(im,src);Q.push(im._job);near.observe(im);if(i==7)Q.push(()=>Promise.all(PET.map((p,k)=>{p.src=`petals/p${k}.webp`;return p.decode().catch(()=>{})})))}
-    if(i==9){m.appendChild(wheelFold(im));io.observe(im);continue}
+    if(i==9){m.appendChild(wheelFold(im));io.observe(im);wideFold(im,i);continue}
     const hot=HOT[i];if(hot){const d=document.createElement('div');d.style.position='relative';d.appendChild(im);
     const a=document.createElement('a');if(hot.fn){a.href='#';a.onclick=e=>{e.preventDefault();hot.fn()}}else{a.href=hot.href;a.target='_blank';a.rel='noopener'}a.setAttribute('aria-label',hot.label);
     Object.assign(a.style,{position:'absolute',left:hot.r[0]/4.02+'%',top:hot.r[1]/7.54+'%',width:hot.r[2]/4.02+'%',height:hot.r[3]/7.54+'%',borderRadius:'999px'});
-    d.appendChild(a);m.appendChild(d)}else m.appendChild(im);io.observe(im)}}
+    d.appendChild(a);m.appendChild(d)}else m.appendChild(im);io.observe(im);wideFold(im,i)}}
 // ---- f09 spin the wheel (layers from web-art/wheelspin via tools/layers.py; fold units 402x754) ----
 // plate (wheel removed) covers y 250..754 of f09.webp (hides the baked wheel+labels); disc spins about (201,476); front = pointer, flowers, dog
 const DUTIES=['Bring the Vibes','Bring the Laughs','First one on the dancefloor','Reel director','Spin Again','Last to leave the dance floor','Chief snack inspector','Serving Looks'];
@@ -125,7 +147,7 @@ function petalShower(){PET.forEach((p,k)=>{if(!p.src)p.src=`petals/p${k}.webp`})
       if(!p.im.complete||!p.im.naturalWidth)continue;const a=p.im.naturalHeight/p.im.naturalWidth;
       c.save();c.translate(x,p.y);c.rotate(p.r);c.scale(1,.35+.65*Math.abs(Math.cos(p.fl)));c.drawImage(p.im,-p.s/2,-p.s*a/2,p.s,p.s*a);c.restore()}
     praf=pets.length?requestAnimationFrame(step):0;if(!praf)c.clearRect(0,0,W,H)};praf=requestAnimationFrame(step)}}
-const HOT={7:{r:[96,293,210,39],label:'Shower petals',fn:()=>petalShower()},10:{r:[40,440,219,39],label:'Open in Maps: Sheraton Hua Hin',href:'https://www.google.com/maps/search/?api=1&query=Sheraton+Hua+Hin+Resort+%26+Spa'}};
+const HOT={7:{r:[96,293,210,39],label:'Shower petals',fn:()=>petalShower()},10:{r:[40,440,219,39],label:'Open in Maps: Sheraton Hua Hin',href:'https://www.google.com/maps/search/?api=1&query=Sheraton+Hua+Hin+Resort+%26+Spa'},11:{r:[50,265,302,39],label:'WhatsApp our RSVP team',href:'https://wa.me/66998163051'}};
 
 // ---- envelope intro ----
 // Geometry in clip pixels (1080x1920): envelope body x 158..921, hinge y 716, bottom ~1770.
@@ -178,9 +200,16 @@ const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=sc
 window.preloaded.then(()=>{heart.src='env/heart.png'; f01i.src='f01.webp'});  // after the envelope: don't compete with it
 function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
 let u=1, g=1, tt=0;
+// desktop: the heart opens onto the wide (w/f02 behind f02, same edge fade as the page), not the narrow fold + blur.
+// #rev widens to the wide's span (fold at 1408/1206 of a fold width from its left); the mask moves with it (OX, fold units)
+const DESK=innerWidth>430, WX=1408/1206, WW=4022/1206, OX=DESK?WX*402:0;
+if(DESK){Object.assign(rev.style,{left:-WX*100+'%',width:WW*100+'%'});Object.assign(f02.style,{left:WX/WW*100+'%',width:100/WW+'%'});
+  [['f02',0],['f03',100]].forEach(([n,top])=>{const w=document.createElement('img');w.alt='';w.dataset.src=`w/${n}.webp`;
+    w.style.cssText=`left:${-WX*100}%;width:${WW*100}%;top:${top}%`;f02.prepend(w)});
+  const im=f02.querySelector('img[data-src="f02.webp"]');im.style.setProperty('--trl',(50/12.06)+'%');im.style.setProperty('--trr',(50/12.06)+'%');im.classList.add('wxm')}
 function layout(){const B=boxRect();u=B.w/402;Object.assign(box.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});
   Object.assign(scr.style,{left:HX*u+'px',top:HY*u+'px',width:HW*u+'px',height:HH*u+'px'});setGrow(g,tt)}
-function setGrow(gr,t){g=gr;tt=t;const w=HW*u*gr,h=HH*u*gr,ms=`${w}px ${h}px`,mp=`${CX*u-w/2}px ${CY*u-h/2}px`;
+function setGrow(gr,t){g=gr;tt=t;const w=HW*u*gr,h=HH*u*gr,ms=`${w}px ${h}px`,mp=`${(CX+OX)*u-w/2}px ${CY*u-h/2}px`;
   rev.style.webkitMaskSize=rev.style.maskSize=ms;rev.style.webkitMaskPosition=rev.style.maskPosition=mp;
   const s=S0+(1-S0)*t;f02.style.transform=`translate(${(1-t)*(CX-PX*S0)*u}px,${(1-t)*(CY-PY*S0)*u}px) scale(${s})`}
 function paintGold(){const d=devicePixelRatio||1;scr.width=Math.round(HW*u*d);scr.height=Math.round(HH*u*d);
@@ -204,7 +233,7 @@ async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.
   // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
   const B=boxRect(),T=$('m').firstElementChild.getBoundingClientRect();
   // f02 is smaller than the box while it zooms .7->1: show a blurred f02 (same as the page's #bg) around it instead of the cream card
-  const bl=document.createElement('div');bl.style.cssText='position:absolute;inset:-60px;background:url(f02.webp) center/cover;filter:blur(40px) saturate(1.1);opacity:0';$('sc').prepend(bl);const f01s=$('f01s');
+  const bl=document.createElement('div');bl.style.cssText=`position:absolute;inset:-60px;background:url(${DESK?'w/f02.webp':'f02.webp'}) center/cover;filter:blur(40px) saturate(1.1);opacity:0`;$('sc').prepend(bl);const f01s=$('f01s');
   await tween(1300,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e,w=L(B.w,T.width);u=w/402;
     Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:w+'px',height:w*754/402+'px'});setGrow(1+t*t*9,t);
     const a=t<.6?1:1-(t-.6)/.4,k=Math.min(1,t/.2);$('sc').style.setProperty('--a',a);f01s.style.opacity=1-k;bl.style.opacity=k*a});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
