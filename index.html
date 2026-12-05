@@ -13,7 +13,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://ehsaas-and-paarth.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" href="cormorant-infant-italic.woff2" crossorigin><style>@font-face{font-family:"Cormorant Infant";font-style:italic;font-weight:400 500;font-display:swap;src:url(cormorant-infant-italic.woff2) format("woff2")}</style>
-<link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&text=SCRATHI%20&display=swap"><link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp" fetchpriority="high">
 <style>
 html,body{margin:0;background:#e9dfe8}
 html{scroll-snap-type:y mandatory}
@@ -43,7 +43,7 @@ body.locked{overflow:hidden}
 #flap,#body{z-index:1;opacity:0}
 #body{z-index:3}
 #card{z-index:2;opacity:0;height:auto;object-fit:cover;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12);transform-origin:50% 0}
-#hint{z-index:4;pointer-events:none;transition:opacity .3s}#hint text{font:500 32px 'Cormorant Infant',Georgia,serif;letter-spacing:.26em;fill:#a8705f}
+#hint{z-index:4;pointer-events:none;transition:opacity .3s}#hint text{font:500 32px 'Cormorant Infant',Georgia,serif;letter-spacing:.26em;fill:url(#hsh)}  /* shimmer sweeps through the hint */
 
 /* scratch screen: f01 fills the screen (cover, no next-fold peek); scratch the heart -> f02 shows inside it -> heart grows to full screen */
 #sc{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(rgba(242,237,233,var(--a,1)) 50%,rgba(238,233,229,var(--a,1)) 50%)}
@@ -53,7 +53,10 @@ body.locked{overflow:hidden}
 #rev{left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:url(env/heart.png);mask-image:url(env/heart.png);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #rev{height:200%!important}/* room for f03 below f02: the box is one fold tall and would clip the sand */
 #rev>div{position:absolute;left:0;top:0;width:100%;height:50%;transform-origin:0 0}#rev img{position:absolute;left:0;top:0;width:100%;height:100%}
-#scr{touch-action:none;cursor:grab}
+#scr{touch-action:none;cursor:grab}#spk{position:absolute;pointer-events:none}#scw{position:absolute;pointer-events:none;display:none}  /* widened scratch card (scBands) */
+#sct{position:absolute;left:33.08%;top:81.3%;width:33.83%;text-align:center;white-space:nowrap;pointer-events:none;font-family:'Crimson Pro',Georgia,serif;font-weight:600;line-height:1.13;transition:opacity .35s}
+#sct span{letter-spacing:.25em;margin-right:-.25em;background:linear-gradient(100deg,rgba(75,57,54,.5) 34%,rgba(212,158,82,1) 50%,rgba(75,57,54,.5) 66%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 6s ease-in-out infinite}
+@keyframes shim{0%{background-position:100% 0}42%,100%{background-position:0 0}}  /* live SCRATCH THIS (hidden in Figma 3289:5939, same spot/specs): slow soft shimmer */
 /* f09 spin the wheel */
 .wf{position:relative;container-type:inline-size;aspect-ratio:402/754;overflow:hidden}.wf>img:first-child{width:100%;height:100%;display:block}
 .wf>*{position:absolute}.wf>img:first-child{position:static}
@@ -75,13 +78,13 @@ body.locked{overflow:hidden}
 .wxm{--trl:4.15%;--trr:4.15%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent)}}
 @media (max-width:430px){.wx{display:none}}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
-<div id="sc"><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas></div></div>
+<div id="sc"><canvas id="scw"></canvas><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas><canvas id="spk"></canvas><div id="sct"><span>SCRATCH THIS</span></div></div></div>
 <div id="ld"><img src="logo.webp" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
-const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{bar.style.width=(++n/L.length*100)+'%'})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]),new Promise(r=>setTimeout(r,1000)))).then(()=>new Promise(r=>setTimeout(r,250)))  /* loader shows at least 1s */.then(()=>{['flap','body','card'].forEach(id=>{const i=document.getElementById(id);i.src=i.dataset.src});ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
+const L=['env/000.webp','env/bg.webp'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');bar.style.transition='none';const t0=performance.now();(function f(t){const p=Math.min(n/L.length,(t-t0)/1250);bar.style.width=p*100+'%';if(p<1&&ld.isConnected)requestAnimationFrame(f)})(t0);  /* bar always fills over >=1.25s, never ahead of what has loaded */window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{++n})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]),new Promise(r=>setTimeout(r,1000)))).then(()=>new Promise(r=>setTimeout(r,250)))  /* loader shows at least 1s */.then(()=>{['flap','body','card'].forEach(id=>{const i=document.getElementById(id);i.src=i.dataset.src});ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
 <div id="intro"><div id="stage">
-  <img id="flap" data-src="env/flap.webp" alt=""><img id="card" data-src="f01.webp" alt=""><img id="body" data-src="env/body.webp" alt="">
-  <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
+  <img id="flap" data-src="env/flap.webp" alt=""><img id="card" data-src="env/card.webp" alt=""><img id="body" data-src="env/body.webp" alt="">
+  <canvas id="seq" width="1080" height="1920"></canvas><svg id="hint" viewBox="0 0 1080 1920" aria-label="Tap here to open"><defs><linearGradient id="hsh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1080" y2="0"><stop offset="0" stop-color="#a8705f"/><stop offset=".34" stop-color="#a8705f"/><stop offset=".5" stop-color="#e4bfa4"/><stop offset=".66" stop-color="#a8705f"/><stop offset="1" stop-color="#a8705f"/><animateTransform attributeName="gradientTransform" type="translate" values="-900 0;900 0;900 0" keyTimes="0;.42;1" dur="6s" repeatCount="indefinite"/></linearGradient></defs><path id="harc" d="M321 1287A215 215 0 0 0 751 1287" fill="none"/><text><textPath href="#harc" startOffset="50%" text-anchor="middle">TAP HERE TO OPEN</textPath></text></svg>
 </div></div>
 <script>
 // Folds f01..fNN.webp (f00 = old envelope, replaced by the intro). Gutter = blurred copy of the centred fold.
@@ -102,14 +105,15 @@ const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retu
 // per-fold transition width in fold px (of 1206), [left,right]; page-only (transparent method), tune freely
 const TR={2:[50,50],4:[50,50],5:[50,50],6:[50,50],7:[50,50],8:[50,50],9:[50,50],10:[50,50],11:[50,50],12:[50,200]};
 const WIDE={};[2,3,4,5,6,7,8,9,10,11,12].forEach(i=>WIDE[i]=`w/f${String(i).padStart(2,'0')}.webp`+(/^(localhost|127.0.0.1)$/.test(location.hostname)?`?v=${Date.now()}`:''));
-function wideFold(im,i){if(innerWidth<=430||!WIDE[i])return;const w=new Image();w.className='wx';w.alt='';
+function wideFold(im,i){if(!WIDE[i])return;if(innerWidth<=430){const f=()=>{if(innerWidth>430){removeEventListener('resize',f);wideFold(im,i)}};addEventListener('resize',f);return}  // loaded in portrait: add the wide on the first rotate to landscape
+const w=new Image();w.className='wx';w.alt='';
   const pos=()=>{const r=im.getBoundingClientRect(),mr=m.getBoundingClientRect(),hw=r.height*4022/2262/2-1;w.style.top=(r.top-mr.top)+'px';w.style.height=r.height+'px';
     const gap=(innerWidth-2*hw)/2,F=EDGES>=2?Math.max(0,Math.min(gap,hw*2*EF)):0;  // feather only as wide as the screen goes past the wide (none if the wide fills it)
     if(w._B)Object.assign(w._B.style,{top:(r.top-mr.top-60)+'px',height:(r.height+120)+'px'});for(const [c,l,d] of [[w._L,`calc(50% - ${hw}px - 50vw)`,'right'],[w._R,`calc(50% + ${hw-F}px)`,'left']])if(c){c.style.top=w.style.top;c.style.height=w.style.height;c.style.left=l;c.style.width=`calc(50vw + ${F}px)`;if(c.style.display=gap>0?'':'none',F){const g=`linear-gradient(to ${d},#000 calc(100% - ${F}px),transparent)`;c.style.maskImage=c.style.webkitMaskImage=g}else c.style.maskImage=c.style.webkitMaskImage=''}};
   w.onload=()=>{pos();w.classList.add('on');if(!EDGES){const b=document.createElement('div');b.className='bb';b.style.backgroundImage=`url(${im.src})`;m.append(b);w._B=b;pos()}
   if(EDGES){w._L=edgeBand(w,0);w._R=edgeBand(w,w.naturalWidth-16);m.append(w._L,w._R);pos();w._L.classList.add('on');w._R.classList.add('on')}if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
   (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();w.src=WIDE[i]})}
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1205`;let tries=0;im.dataset.f=i;
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1205b`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
     const first=i<5?src:`t/f${nn}.webp`;im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=first+'?r='+tries,600*tries)};im.src=first;
     if(i>=5){im._job=full(im,src);Q.push(im._job);near.observe(im);if(i==7)Q.push(()=>Promise.all(PET.map((p,k)=>{p.src=`petals/p${k}.webp`;return p.decode().catch(()=>{})})))}
@@ -182,7 +186,7 @@ function placeCard(){
   Object.assign(card.style,{width:cw+'px',height:ch+'px',left:(stage.clientWidth-cw)/2+'px',top:(HINGE+10)*s+'px'});
 }
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();(function k(now){const t=Math.max(0,Math.min(1,(now-t0)/ms));fn(ease(t));t<1?requestAnimationFrame(k):r()})(t0)});
+const SLOW=+((location.search.match(/[?&]slow=([0-9.]+)/)||[])[1]||1);const tween=(ms,fn)=>new Promise(r=>{ms*=SLOW;const t0=performance.now();(function k(now){const t=Math.max(0,Math.min(1,(now-t0)/ms));fn(ease(t));t<1?requestAnimationFrame(k):r()})(t0)});
 
 let started=false;
 stage.addEventListener('click',async()=>{
@@ -199,7 +203,13 @@ stage.addEventListener('click',async()=>{
   await tween(900,t=>{flap.style.transform=body.style.transform=`translateY(${t*drop}px)`});
   // 4. card zooms to the scratch screen's box (same size + place), corners flatten; then the intro fades away over the identical #sc
   const B=boxRect(), r=card.getBoundingClientRect(), k=B.w/r.width; card.style.transformOrigin='0 0';
-  await tween(700,t=>{card.style.transform=`translate(${t*(B.x-r.left)}px,${t*(B.y-r.top)}px) scale(${1+t*(k-1)})`;card.style.borderRadius=14*(1-t)+'px';card.style.boxShadow=`0 6px 24px rgba(0,0,0,${.12*(1-t)})`});
+  const wide=B.x>0&&card.naturalWidth, cc=wide?document.createElement('canvas'):null, d=devicePixelRatio||1;
+  if(wide){cc.style.cssText='position:fixed;left:0;top:0;z-index:20;pointer-events:none';cc.width=Math.round(innerWidth*d);intro.appendChild(cc);card.style.visibility='hidden'}
+  await tween(700,t=>{card.style.transform=`translate(${t*(B.x-r.left)}px,${t*(B.y-r.top)}px) scale(${1+t*(k-1)})`;card.style.borderRadius=14*(1-t)+'px';card.style.boxShadow=`0 6px 24px rgba(0,0,0,${.12*(1-t)})`;
+    if(wide){const w=r.width+(B.w-r.width)*t,h=w*card.naturalHeight/card.naturalWidth,x=r.left+(B.x-r.left)*t,y=r.top+(B.y-r.top)*t,e=t*t*(3-2*t),CW=w*(1+(innerWidth/B.w-1)*e);
+      cc.height=Math.round(h*d);Object.assign(cc.style,{left:(x+w/2-CW/2)+'px',top:y+'px',width:CW+'px',height:h+'px',borderRadius:14*(1-t)+'px',boxShadow:`0 6px 24px rgba(0,0,0,${.12*(1-t)})`});
+      const g=cc.getContext('2d');cc.width=Math.round(CW*d);g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';drawBands(g,card,CW,h/card.naturalHeight)}});
+  scCW=Infinity;scBands(boxRect());  // cc stays (inside #intro) and fades out with it over the identical #scw: no gap
   intro.style.transition='opacity .25s'; intro.style.opacity=0; setTimeout(()=>intro.remove(),300);
 });
 
@@ -213,12 +223,34 @@ function boxRect(){const vw=innerWidth,vh=innerHeight,w=vw>vh?vh*402/754:Math.mi
 let u=1, g=1, tt=0;
 // desktop: the heart opens onto the wide (w/f02 behind f02, same edge fade as the page), not the narrow fold + blur.
 // #rev widens to the wide's span (fold at 1408/1206 of a fold width from its left); the mask moves with it (OX, fold units)
-const DESK=innerWidth>430, WX=1408/1206, WW=4022/1206, OX=DESK?WX*402:0;
-if(DESK){Object.assign(rev.style,{left:-WX*100+'%',width:WW*100+'%'});Object.assign(f02.style,{left:WX/WW*100+'%',width:100/WW+'%'});
-  [['f02',0],['f03',100]].forEach(([n,top])=>{const w=document.createElement('img');w.alt='';w.dataset.src=`w/${n}.webp`;
-    w.style.cssText=`left:${-WX*100}%;width:${WW*100}%;top:${top}%`;f02.prepend(w)});
-  const im=f02.querySelector('img[data-src="f02.webp"]');im.style.setProperty('--trl',(50/12.06)+'%');im.style.setProperty('--trr',(50/12.06)+'%');im.classList.add('wxm')}
-function layout(){const B=boxRect();u=B.w/402;Object.assign(box.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});
+const WX=1408/1206, WW=4022/1206;let DESK=null,OX=0,dWide=null,deskLate=false;
+function setDesk(){const on=innerWidth>430;if(on===DESK)return;DESK=on;OX=on?WX*402:0;  // re-run on rotate: portrait = narrow fold, landscape = wide behind it
+  const im=f02.querySelector('img[data-src="f02.webp"]');
+  if(on&&!dWide)dWide=[['f02',0],['f03',100]].map(([n,top])=>{const w=document.createElement('img');w.alt='';w.dataset.src=`w/${n}.webp`;if(deskLate)w.src=w.dataset.src;
+    w.style.cssText=`left:${-WX*100}%;width:${WW*100}%;top:${top}%`;f02.prepend(w);return w});
+  if(dWide)dWide.forEach(w=>{w.style.display=on?'':'none';if(on&&deskLate&&!w.getAttribute('src'))w.src=w.dataset.src});
+  Object.assign(rev.style,{left:on?-WX*100+'%':'',width:on?WW*100+'%':''});Object.assign(f02.style,{left:on?WX/WW*100+'%':'',width:on?100/WW+'%':''});
+  im.style.setProperty('--trl',(50/12.06)+'%');im.style.setProperty('--trr',(50/12.06)+'%');im.classList.toggle('wxm',on)}
+setDesk();deskLate=true;
+// scratch card on screens wider than the card: widen the card itself. Three bands (leaf corners / heart / leaf corners), each cut where
+// nothing is drawn; corners and middle stay 1:1, a 6px column of plain paper + border lines is stretched across the extra width.
+const scw=document.getElementById('scw'),SCB=[[0,470,310,400,600],[470,1800,255,100,250],[1800,2262,310,400,600]];  // [y0,y1,cut x, plain-paper patch x0,x1]
+function tile(g,p0,p1,y0,y1,x0,x1,dy,dh,s,im=f01i){const pw=(p1-p0)*s;g.save();g.beginPath();g.rect(x0,dy,x1-x0,dh);g.clip();
+  for(let x=x0,k=0;x<x1;x+=pw,k++){if(k%2){g.save();g.translate(x+pw,0);g.scale(-1,1);g.drawImage(im,p0,y0,p1-p0,y1-y0,0,dy,pw,dh);g.restore()}else g.drawImage(im,p0,y0,p1-p0,y1-y0,x,dy,pw,dh)}g.restore()}
+let scCW=0,scLastB=null;  // card width: starts as the narrow card (matches the envelope card), scGrow widens it to the screen
+function scGrow(){if(!scLastB||scLastB.x<=0){scCW=Infinity;return}const a=scLastB.w,b=innerWidth,t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scCW=a+(b-a)*e;scBands(scLastB);if(k<1)requestAnimationFrame(f);else scCW=Infinity})(t0)}
+function scBands(B){const f=document.getElementById('f01s');if(B.x<=0||!f01i.naturalWidth){scw.style.display='none';f.style.visibility='';return}
+  scLastB=B;const d=devicePixelRatio||1,W=f01i.naturalWidth,H=f01i.naturalHeight,s=B.h/H,VW=innerWidth,CW=Math.max(B.w,Math.min(VW,scCW)),cx=CW/2;
+  if(scw.width!==Math.round(VW*d)||scw.height!==Math.round(B.h*d)){scw.width=Math.round(VW*d);scw.height=Math.round(B.h*d)}Object.assign(scw.style,{display:'block',left:'0px',top:B.y+'px',width:VW+'px',height:B.h+'px'});
+  const g=scw.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,VW,B.h);g.translate((VW-CW)/2,0);g.imageSmoothingQuality='high';
+  drawBands(g,f01i,CW,s);f.style.visibility='hidden'}
+function drawBands(g,im,CW,s){const W=im.naturalWidth,cx=CW/2;
+  for(const [y0,y1,xs,p0,p1] of SCB){const dy=y0*s,dh=(y1-y0)*s+.5,half=(W/2-xs)*s,ew=xs*s;
+    g.drawImage(im,0,y0,xs,y1-y0,0,dy,ew,dh);g.drawImage(im,W-xs,y0,xs,y1-y0,CW-ew,dy,ew,dh);           // corners / edges at the screen edges
+    tile(g,p0,p1,y0,y1,ew-.5,cx-half+.5,dy,dh,s,f01i);tile(g,p0,p1,y0,y1,cx+half-.5,CW-ew+.5,dy,dh,s,f01i);  // real paper patch tiled (mirrored) across the gap
+    g.drawImage(im,xs,y0,W-2*xs,y1-y0,cx-half,dy,2*half,dh)}}                                              // middle 1:1
+function layout(){setDesk();const B=boxRect();u=B.w/402;document.getElementById('sct').style.fontSize=15*u+'px';Object.assign(box.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});scBands(B);
   Object.assign(scr.style,{left:HX*u+'px',top:HY*u+'px',width:HW*u+'px',height:HH*u+'px'});setGrow(g,tt)}
 function setGrow(gr,t){g=gr;tt=t;const w=HW*u*gr,h=HH*u*gr,ms=`${w}px ${h}px`,mp=`${(CX+OX)*u-w/2}px ${CY*u-h/2}px`;
   rev.style.webkitMaskSize=rev.style.maskSize=ms;rev.style.webkitMaskPosition=rev.style.maskPosition=mp;
@@ -227,6 +259,16 @@ function paintGold(){const d=devicePixelRatio||1;scr.width=Math.round(HW*u*d);sc
   sx.globalCompositeOperation='source-over';sx.drawImage(f01i,HX*3,HY*3,HW*3,HH*3,0,0,scr.width,scr.height);
   sx.globalCompositeOperation='destination-in';sx.drawImage(heart,0,0,scr.width,scr.height);sx.globalCompositeOperation='destination-out'}
 window.preloaded.then(()=>Promise.all([heart.decode(),f01i.decode()])).then(()=>{layout();paintGold()}).catch(()=>{});
+// gold foil sparkle: tiny 4-point twinkles on foil that is still there; stops when the reveal finishes
+const spk=document.getElementById('spk'),kx=spk.getContext('2d');let tw=[],tl=0;
+function sparkle(t){if(done){spk.remove();document.getElementById('sct').style.opacity=0;return}requestAnimationFrame(sparkle);
+  if(spk.width!==scr.width||spk.height!==scr.height){spk.width=scr.width;spk.height=scr.height}
+  spk.style.left=scr.style.left;spk.style.top=scr.style.top;spk.style.width=scr.style.width;spk.style.height=scr.style.height;
+  if(t-tl>900&&tw.length<2&&scr.width){tl=t;const x=Math.random()*scr.width,y=Math.random()*scr.height;try{if(sx.getImageData(x|0,y|0,1,1).data[3]>200)tw.push({x,y,t0:t,r:scr.width*(.012+Math.random()*.014)})}catch(e){}}
+  kx.clearRect(0,0,spk.width,spk.height);tw=tw.filter(p=>t-p.t0<1600);
+  for(const p of tw){const k=Math.sin(Math.PI*(t-p.t0)/1600),R=p.r*k;kx.save();kx.translate(p.x,p.y);kx.globalAlpha=.5*k;kx.fillStyle='#fffbe8';kx.beginPath();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?R*.18:R;kx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}kx.closePath();kx.fill();kx.restore()}}
+window.preloaded.then(()=>requestAnimationFrame(sparkle));
 addEventListener('resize',()=>{if(!done)layout()});
 let last=null, n=0, done=false;
 function scratch(e){const R=scr.getBoundingClientRect(),q=scr.width/R.width,x=(e.clientX-R.left)*q,y=(e.clientY-R.top)*q;
@@ -247,6 +289,6 @@ async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.
   const bl=document.createElement('div');bl.style.cssText=`position:absolute;inset:-60px;background:url(${DESK?'w/f02.webp':'f02.webp'}) center/cover;filter:blur(40px) saturate(1.1);opacity:0`;$('sc').prepend(bl);const f01s=$('f01s');
   await tween(1300,t=>{const e=t*t*(3-2*t),L=(a,b)=>a+(b-a)*e,w=L(B.w,T.width);u=w/402;
     Object.assign(box.style,{left:L(B.x,T.left)+'px',top:L(B.y,T.top)+'px',width:w+'px',height:w*754/402+'px'});setGrow(1+t*t*9,t);
-    const a=t<.6?1:1-(t-.6)/.4,k=Math.min(1,t/.2);$('sc').style.setProperty('--a',a);f01s.style.opacity=1-k;bl.style.opacity=k*a});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
+    const a=t<.6?1:1-(t-.6)/.4,k=Math.min(1,t/.2);$('sc').style.setProperty('--a',a);f01s.style.opacity=scw.style.opacity=1-k;bl.style.opacity=k*a});  // heart covers the box by now: fade the backdrop so sand/side blur show as it lands
  $('sc').style.transition='opacity .3s';$('sc').style.opacity=0;setTimeout(()=>$('sc').remove(),350)}
 </script></body></html>
