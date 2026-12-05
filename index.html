@@ -197,6 +197,8 @@ stage.addEventListener('click',async()=>{
   intro.style.transition='opacity .25s'; intro.style.opacity=0; setTimeout(()=>intro.remove(),300);
 });
 
+// textured scratch: specks + thin streaks along the stroke (coin on foil), not a round line
+function grit(p0,p1,R){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy),st=Math.max(1,Math.ceil(L/(R*.25))),a=Math.atan2(dy,dx);for(let k=0;k<=st;k++){const cx=p0[0]+dx*k/st,cy=p0[1]+dy*k/st;for(let j=0;j<14;j++){const r=R*Math.sqrt(Math.random()),t=Math.random()*6.283;sx.beginPath();sx.arc(cx+r*Math.cos(t),cy+r*Math.sin(t),R*(.06+Math.random()*.16),0,6.283);sx.fill()}sx.lineWidth=R*.07;for(let j=0;j<3;j++){const o=(Math.random()*2-1)*R*.9,ln=R*(.5+Math.random()),ox=-Math.sin(a)*o,oy=Math.cos(a)*o;sx.beginPath();sx.moveTo(cx+ox-Math.cos(a)*ln/2,cy+oy-Math.sin(a)*ln/2);sx.lineTo(cx+ox+Math.cos(a)*ln/2,cy+oy+Math.sin(a)*ln/2);sx.stroke()}}}
 // ---- scratch screen (geometry in fold units, 402x754; heart bbox from f01's gold, env/heart.png) ----
 const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // original heart framing; f03 sits under f02 so the sand continues below; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
@@ -222,7 +224,7 @@ window.preloaded.then(()=>Promise.all([heart.decode(),f01i.decode()])).then(()=>
 addEventListener('resize',()=>{if(!done)layout()});
 let last=null, n=0, done=false;
 function scratch(e){const R=scr.getBoundingClientRect(),q=scr.width/R.width,x=(e.clientX-R.left)*q,y=(e.clientY-R.top)*q;
-  sx.lineWidth=36*u*q;sx.lineCap='round';sx.beginPath();sx.moveTo(...(last||[x,y]));sx.lineTo(x,y);sx.stroke();if(last){for(let k=1;k<=4;k++)mark(last[0]+(x-last[0])*k/4,last[1]+(y-last[1])*k/4)}else mark(x,y);last=[x,y];if(++n%8==0)check()}
+  grit(last||[x,y],[x,y],18*u*q);if(last){for(let k=1;k<=4;k++)mark(last[0]+(x-last[0])*k/4,last[1]+(y-last[1])*k/4)}else mark(x,y);last=[x,y];if(++n%8==0)check()}
 scr.addEventListener('pointerdown',e=>{scr.setPointerCapture(e.pointerId);last=null;scratch(e)});
 scr.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')scratch(e)});
 scr.addEventListener('pointerup',()=>{last=null;check()});
@@ -230,7 +232,7 @@ scr.addEventListener('pointerup',()=>{last=null;check()});
 const GW=24,GH=22,grid=new Uint8Array(GW*GH);
 function mark(x,y){const cw=scr.width/GW,ch=scr.height/GH,r=18*u*(scr.width/(HW*u));
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const dx=(i+.5)*cw-x,dy=(j+.5)*ch-y;if(dx*dx+dy*dy<r*r)grid[j*GW+i]=1}}
-function check(){if(done)return;let c=0;for(const v of grid)c+=v;if(c/grid.length>.45)finish()}  // ~75% of the box scratched (heart fills ~70% of it) -> auto-finish
+function check(){if(done)return;let c=0;for(const v of grid)c+=v;if(c/grid.length>.40)finish()}  // 40% of the box (~57% of the heart; was .45) scratched (heart fills ~70% of it) -> auto-finish
 async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.opacity=0;await new Promise(r=>setTimeout(r,450));
   window.scrollTo(0,0);document.body.classList.remove('locked');  // unlock first: the scrollbar it brings back shifts the column
   // one motion: heart grows while the box moves onto where f02 sits in the scroll column (no grow-then-shrink)
