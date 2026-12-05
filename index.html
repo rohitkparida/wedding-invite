@@ -100,7 +100,7 @@ function wideFold(im,i){if(innerWidth<=430||!WIDE[i])return;const w=new Image();
   const pos=()=>{const r=im.getBoundingClientRect(),mr=m.getBoundingClientRect();w.style.top=(r.top-mr.top)+'px';w.style.height=r.height+'px'};
   w.onload=()=>{pos();w.classList.add('on');if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
   (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();w.src=WIDE[i]})}
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp`;let tries=0;im.dataset.f=i;
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1205`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
     const first=i<5?src:`t/f${nn}.webp`;im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=first+'?r='+tries,600*tries)};im.src=first;
     if(i>=5){im._job=full(im,src);Q.push(im._job);near.observe(im);if(i==7)Q.push(()=>Promise.all(PET.map((p,k)=>{p.src=`petals/p${k}.webp`;return p.decode().catch(()=>{})})))}
@@ -198,7 +198,7 @@ stage.addEventListener('click',async()=>{
 const HX=89,HY=392,HW=222.7,HH=204, CX=HX+HW/2, CY=HY+HH/2, PX=205, PY=600, S0=.7;  // original heart framing; f03 sits under f02 so the sand continues below; P = couple in f02
 const box=$('box'), rev=$('rev'), f02=rev.firstElementChild, scr=$('scr'), sx=scr.getContext('2d'), heart=new Image(), f01i=new Image();
 window.preloaded.then(()=>{heart.src='env/heart.png'; f01i.src='f01.webp'});  // after the envelope: don't compete with it
-function boxRect(){const vw=innerWidth,vh=innerHeight,w=Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
+function boxRect(){const vw=innerWidth,vh=innerHeight,w=vw>vh?vh*402/754:Math.min(Math.max(Math.min(vw,430),vh*402/754),vw*1.07),h=w*754/402;return{w,h,x:(vw-w)/2,y:(vh-h)/2}}
 let u=1, g=1, tt=0;
 // desktop: the heart opens onto the wide (w/f02 behind f02, same edge fade as the page), not the narrow fold + blur.
 // #rev widens to the wide's span (fold at 1408/1206 of a fold width from its left); the mask moves with it (OX, fold units)
