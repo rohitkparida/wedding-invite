@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&text=SCRATHI%20&display=swap"><link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp?v=f3" fetchpriority="high">
 <style>
 html,body{margin:0;background:#e9dfe8}
-html{scroll-snap-type:y mandatory}
+html{scroll-snap-type:y mandatory} @media (max-width:430px){main{overflow-x:clip}}
 #bg{position:fixed;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.1);transition:background-image .4s}
 @media (max-width:430px){#bg{display:none}}
 .bb{position:absolute;left:calc(50% - 50vw);width:100vw;z-index:-2;pointer-events:none;background:center/cover;filter:blur(40px) saturate(1.1)}  /* ?edges=0: blurred copy of each fold, scrolls with it */
