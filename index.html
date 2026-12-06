@@ -401,8 +401,9 @@ async function finish(){done=true;scr.style.transition='opacity .35s';scr.style.
 </script><script>
 // no image drag-and-drop; a mouse drag (up/down) moves one fold instead (snap does the rest)
 addEventListener('dragstart',e=>e.preventDefault());
-(()=>{const H=document.documentElement;let y0=null,s0=0,anim=0;
- addEventListener('mousedown',e=>{if(e.button||e.target.closest('button,a,input,textarea,#scr,.rtt'))return;y0=e.clientY;s0=scrollY;cancelAnimationFrame(anim);H.style.scrollSnapType='none'});
+(()=>{const H=document.documentElement;let y0=null,s0=0,anim=0,tch=-1e9;
+ addEventListener('touchstart',()=>tch=performance.now(),{passive:true});  // taps also fire mouse events: ignore those (they snapped phones to the top and bounced)
+ addEventListener('mousedown',e=>{if(innerWidth<=430||performance.now()-tch<1500||e.button||e.target.closest('button,a,input,textarea,#scr,.rtt'))return;y0=e.clientY;s0=scrollY;cancelAnimationFrame(anim);H.style.scrollSnapType='none'});
  addEventListener('mousemove',e=>{if(y0==null)return;scrollTo(0,s0-(e.clientY-y0))});
  // one fold per wheel gesture: a gesture = wheel events less than 200 ms apart; its inertia tail is ignored while the fold animates
  let lock=0,last=-1e9,acc=0,fired=0,prev=0,firedAt=-1e9;
