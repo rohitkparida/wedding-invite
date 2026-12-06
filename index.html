@@ -36,7 +36,7 @@
 @keyframes ripm{to{-webkit-mask-position:0 18px,0 0;mask-position:0 18px,0 0}}
 .ctash{border-radius:999px;background:linear-gradient(100deg,transparent 40%,var(--sc,rgba(255,200,130,.85)) 50%,transparent 60%) 0 0/300% 100%;mix-blend-mode:soft-light;animation:shim 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){html:not(.mo) :is(.lg,.lgc,.flw,.ctash,.rip,.rte,.stw){animation:none}html:not(.mo) :is(.rip,.rte,.wat){display:none}}
-</style>
+.zz,.zz *{animation-play-state:paused!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&text=SCRATHI%20&display=swap"><link rel="preload" as="image" href="env/000.webp" fetchpriority="high"><link rel="preload" as="image" href="env/bg.webp?v=f3" fetchpriority="high">
 <style>
 html,body{margin:0;background:#e9dfe8}
@@ -91,7 +91,7 @@ body.locked{overflow:hidden}
 .disc span{position:absolute;left:50%;top:50%;width:21cqw;margin:-6cqw 0 0 -10.5cqw;height:12cqw;display:flex;align-items:center;justify-content:center;text-align:center;transform-origin:50% 50%}
 .disc b{font:italic 400 3.98cqw/1.05 'Cormorant Infant',Georgia,serif;color:#323628}
 .spin{background:transparent;border:0;border-radius:999px;cursor:pointer;padding:0}
-.duty{left:8%;width:84%;text-align:center;font:italic 400 4.2cqw/1.25 'Cormorant Infant',Georgia,serif;color:#8e523e;background:rgba(255,250,245,.92);border-radius:999px;padding:1.2cqw 0;opacity:0;transform:translateY(-4px);transition:.4s;pointer-events:none}
+.duty{left:8%;width:84%;text-align:center;font:italic 400 4.2cqw/1.25 'Cormorant Infant',Georgia,serif;color:#8e523e;background:#fffaf5;border-radius:999px;padding:1.2cqw 0;opacity:0;transform:translateY(-4px);transition:.4s;pointer-events:none}
 .duty b{font-size:5.4cqw;font-weight:500;color:#323628}
 .duty.on{opacity:1;transform:none}
 
@@ -128,19 +128,20 @@ const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retu
 
 // per-fold transition width in fold px (of 1206), [left,right]; page-only (transparent method), tune freely
 const TR={2:[50,50],3:[50,50],4:[50,50],5:[50,50],6:[50,50],7:[50,50],8:[50,50],9:[50,50],10:[50,50],11:[50,50],12:[50,200]};
-const WIDE={};[2,3,4,5,6,7,8,9,10,11,12].forEach(i=>WIDE[i]=`w/f${String(i).padStart(2,'0')}.webp`+(/^(localhost|127.0.0.1)$/.test(location.hostname)?`?v=${Date.now()}`:''));
+const WIDE={};[2,3,4,5,6,7,8,9,10,11,12].forEach(i=>WIDE[i]=`w/f${String(i).padStart(2,'0')}.webp`+(/^(localhost|127.0.0.1)$/.test(location.hostname)?`?v=${Date.now()}`:'?v=1207b'));
 function wideFold(im,i){if(!WIDE[i])return;if(innerWidth<=430){const f=()=>{if(innerWidth>430){removeEventListener('resize',f);wideFold(im,i)}};addEventListener('resize',f);return}  // loaded in portrait: add the wide on the first rotate to landscape
-const w=new Image();w.className='wx';w.alt='';
+const w=new Image();w.className='wx';w.alt='';w.decoding='async';
   const pos=()=>{const r=im.getBoundingClientRect(),mr=m.getBoundingClientRect(),hw=r.height*4022/2262/2-1;w.style.top=(r.top-mr.top)+'px';w.style.height=r.height+'px';
     const gap=(innerWidth-2*hw)/2,F=EDGES>=2?Math.max(0,Math.min(gap,hw*2*EF)):0;  // feather only as wide as the screen goes past the wide (none if the wide fills it)
     if(w._B)Object.assign(w._B.style,{top:(r.top-mr.top-60)+'px',height:(r.height+120)+'px'});for(const [c,l,d] of [[w._L,`calc(50% - ${hw}px - 50vw)`,'right'],[w._R,`calc(50% + ${hw-F}px)`,'left']])if(c){c.style.top=w.style.top;c.style.height=w.style.height;c.style.left=l;c.style.width=`calc(50vw + ${F}px)`;if(c.style.display=gap>0?'':'none',F){const g=`linear-gradient(to ${d},#000 calc(100% - ${F}px),transparent)`;c.style.maskImage=c.style.webkitMaskImage=g}else c.style.maskImage=c.style.webkitMaskImage=''}};
   w.onload=()=>{pos();w.classList.add('on');w.dataset.f=i;document.querySelectorAll(`.watw[data-f="${i}"]`).forEach(c=>c.classList.add('on'));if(!EDGES){const b=document.createElement('div');b.className='bb';b.style.backgroundImage=`url(${im.src})`;m.append(b);w._B=b;pos()}
   if(EDGES){w._L=edgeBand(w,0);w._R=edgeBand(w,w.naturalWidth-16);m.append(w._L,w._R);pos();w._L.classList.add('on');w._R.classList.add('on')}if(TR[i]){const t=i==9?im.parentNode:im;/* f09: fade the whole wheel fold (plate layers sit above the fold image) */t.style.setProperty('--trl',(TR[i][0]/12.06)+'%');t.style.setProperty('--trr',(TR[i][1]/12.06)+'%');t.classList.add('wxm')}};addEventListener('resize',pos);m.appendChild(w);
-  (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();w.src=WIDE[i]})}
+  (im.complete?Promise.resolve():new Promise(r=>im.addEventListener('load',r,{once:true}))).then(()=>{pos();const o=new IntersectionObserver(([x])=>{if(x.isIntersecting){o.disconnect();w.src=WIDE[i]}},{rootMargin:'200% 0px'});o.observe(im)})}  // load each wide only when its fold is within 2 screens
 
 // ---- fold micro-animations: lantern flicker f04, timeline draw-in f10, sea ripple f10, CTA shimmer f11 ----
 const fxp=(x,y,w,h)=>`left:${x/4.02}%;top:${y/7.54}%;width:${w/4.02}%;height:${h/7.54}%`;
 function fxWrap(im,f){let d=im.parentNode;if(d===m){d=document.createElement('div');d.style.position='relative';m.insertBefore(d,im);d.appendChild(im)}
+  if(!d._zz){d._zz=1;new IntersectionObserver(([x])=>d.classList.toggle('zz',!x.isIntersecting),{rootMargin:'50% 0px'}).observe(d)}  // pause this fold's CSS animations while off screen
   const go=()=>f(d,im);im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})}
 if(/[?&]motion=1/.test(location.search))document.documentElement.classList.add("mo");
 // Travel route: a soft glow travels BKK (bottom-left) -> hotel (top-right) along the painted road, then pauses.
@@ -158,11 +159,11 @@ const WATER={"9":[["w09L",true,[3,1086,1405,434],[24,0.0045,0.033,0.8]],["w09R",
 // One canvas per water body over its mask box; pixels move only inside the mask and never sample outside it; outside = transparent.
 // cfg [amp img px, noise freq x, freq y, speed]. Wide masks (w..) are desktop-only and sit at x - 1408 of the wide.
 function waterFold(d,i){for(const [n,w,[x,y,bw,bh],c] of WATER[i]){const e=document.createElement('canvas');e.className='fx wat'+(w?' watw':'');e.dataset.f=i;if(w&&document.querySelector(`.wx.on[data-f="${i}"]`))e.classList.add('on');
-  e.style.cssText+=fxp((w?x-1408:x)/3,y/3,bw/3,bh/3);d.appendChild(e);seaGL(e,w?WIDE[i]:`f${String(i).padStart(2,'0')}.webp?v=1206b`,'fx/water/'+n+'.png',[x,y,bw,bh],c)}}
+  e.style.cssText+=fxp((w?x-1408:x)/3,y/3,bw/3,bh/3);d.appendChild(e);seaGL(e,w?WIDE[i]:`f${String(i).padStart(2,'0')}.webp?v=1207b`,'fx/water/'+n+'.png?v=1207a',[x,y,bw,bh],c)}}
 const FX=/[?&]fx=0/.test(location.search)?{}:{
  4:d=>{[[65,121],[132,141],[201.5,147.5],[274.5,141],[338,121]].forEach(([x,y],k)=>{const e=document.createElement('div');e.className='fx lg';e.style.cssText+=fxp(x-30,y-30,60,60)+`;--d:${[17,23,13,26,19.5][k]}s;animation-delay:-${[2,15,7,21,11][k]}s`;d.appendChild(e)})},
  5:d=>{[[70,668,62,30],[122.5,672,44,24],[387.5,662.5,36,22]].forEach(([x,y,w,h],k)=>{const e=document.createElement('div');e.className='fx flw';const X=x-w/2,Y=y-h/2;
-   e.style.cssText+=fxp(X,Y,w,h)+`;background-image:url(f05.webp?v=1206b);background-size:${402/w*100}% ${754/h*100}%;background-position:${X/(402-w)*100}% ${Y/(754-h)*100}%;--d:${[7,9,8][k]}s;animation-delay:-${[1,4,2][k]}s`;d.appendChild(e)})},
+   e.style.cssText+=fxp(X,Y,w,h)+`;background-image:url(f05.webp?v=1207c);background-size:${402/w*100}% ${754/h*100}%;background-position:${X/(402-w)*100}% ${Y/(754-h)*100}%;--d:${[7,9,8][k]}s;animation-delay:-${[1,4,2][k]}s`;d.appendChild(e)})},
  8:d=>{[[30,430,56],[199,405,80],[375,430,56],[-436,420,56],[-286,423,56],[-136,397,80],[530,427,56],[687,427,56],[844,427,56]].forEach(([x,y,r],k)=>{const e=document.createElement('div');e.className='fx lg lgc'+(k>2?' lgw':'');e.style.cssText+=fxp(x-r/2,y-r/2,r,r)+`;--d:${[21,27,24,29,19,25,23,31,22][k]}s;animation-delay:-${[4,17,10,13,22,1,19,7,26][k]}s`;d.appendChild(e)})},
  6:d=>{[[28.5,386],[95.5,400],[163.5,407.5],[241,407.5],[306.5,400],[370.5,386]].forEach(([x,y],k)=>{const e=document.createElement('div');e.className='fx lg';e.style.cssText+=fxp(x-22,y-22,44,44)+`;--d:${[18,25,15,22,28,20][k]}s;animation-delay:-${[3,12,20,7,16,9][k]}s`;d.appendChild(e)});[[357.8,32.5],[342.9,50.5],[311.2,58.8],[185.7,72.2],[290,80.7],[131.8,94.4],[163.7,109.6],[501.1,14.2],[788.2,28.7],[711.7,50],[532.5,97]].forEach(([x,y],k)=>{const e=document.createElement('div');e.className='fx stw';e.style.cssText+=fxp(x-6,y-6,12,12)+`;--d:${[9,13,11,15,10,14,12,12.5,9.5,14.5,11.5][k]}s;animation-delay:-${[1,7,4,11,2,9,6,3,8,5,10][k]}s`;d.appendChild(e)})},
  10:d=>{if(d._fx)return;d._fx=1;
@@ -218,7 +219,7 @@ function seaDraw(S,t){const {c,im,mk}=S,W=c.clientWidth,H=c.clientHeight;if(!GL|
 function seaTick(now){seaRAF=0;const live=SEA.filter(S=>S.on&&!S.dead);if(!live.length)return;
  if(now-seaLast>=32){seaLast=now;for(const S of live)seaDraw(S,now/1000)}seaRAF=requestAnimationFrame(seaTick)}
 function cta(d,i){const r=HOT[i].r,e=document.createElement('div');e.className='fx ctash';e.style.cssText+=fxp(...r)+(i==7?';animation-delay:-2s':i==10?';animation-delay:-4s':'')+';--sc:'+{7:'rgba(255,170,175,.85)',10:'rgba(235,175,235,.8)',11:'rgba(255,190,150,.85)'}[i];d.appendChild(e)}
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1206b`;let tries=0;im.dataset.f=i;
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1207b`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
     const first=i<5?src:`t/f${nn}.webp`;im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=first+'?r='+tries,600*tries)};im.src=first;
     if(i>=5){im._job=full(im,src);Q.push(im._job);near.observe(im);if(i==7)Q.push(()=>Promise.all(PET.map((p,k)=>{p.src=`petals/p${k}.webp`;return p.decode().catch(()=>{})})))}
@@ -403,9 +404,14 @@ addEventListener('dragstart',e=>e.preventDefault());
 (()=>{const H=document.documentElement;let y0=null,s0=0,anim=0;
  addEventListener('mousedown',e=>{if(e.button||e.target.closest('button,a,input,textarea,#scr,.rtt'))return;y0=e.clientY;s0=scrollY;cancelAnimationFrame(anim);H.style.scrollSnapType='none'});
  addEventListener('mousemove',e=>{if(y0==null)return;scrollTo(0,s0-(e.clientY-y0))});
- let busy=0,quiet=0;addEventListener('wheel',e=>{if(e.ctrlKey||innerWidth<=430||Math.abs(e.deltaY)<Math.abs(e.deltaX)||document.getElementById('intro'))return;e.preventDefault();const n=performance.now(),q=quiet;quiet=n;
-  if(busy||n-q<180)return;busy=1;H.style.scrollSnapType='none';const k=Math.round(scrollY/innerHeight)+Math.sign(e.deltaY),to=Math.max(0,Math.min(H.scrollHeight-innerHeight,k*innerHeight)),a=scrollY,t0=n,T=550;
-  (function f(t){const u=Math.min(1,(t-t0)/T),z=u<.5?4*u*u*u:1-(-2*u+2)**3/2;scrollTo(0,a+(to-a)*z);if(u<1)requestAnimationFrame(f);else{H.style.scrollSnapType='';setTimeout(()=>busy=0,120)}})(t0)},{passive:false});
+ // one fold per wheel gesture: a gesture = wheel events less than 200 ms apart; its inertia tail is ignored while the fold animates
+ let lock=0,last=-1e9,acc=0,fired=0,prev=0,firedAt=-1e9;
+ addEventListener('wheel',e=>{if(e.ctrlKey||innerWidth<=430||Math.abs(e.deltaY)<Math.abs(e.deltaX)||document.getElementById('intro'))return;e.preventDefault();
+  const n=performance.now(),dy=e.deltaY,pv=prev;prev=Math.abs(dy);if(n-last>200){acc=0;fired=0}last=n;if(lock)return;
+  acc+=dy;const impulse=fired&&Math.abs(dy)>=20&&Math.abs(dy)>2.5*pv&&n-firedAt>=450;
+  if(!(impulse||(!fired&&Math.abs(acc)>=8)))return;const dir=impulse?dy:acc;fired=1;firedAt=n;acc=0;lock=1;H.style.scrollSnapType='none';
+  const k=Math.round(scrollY/innerHeight)+Math.sign(dir),to=Math.max(0,Math.min(H.scrollHeight-innerHeight,k*innerHeight)),a=scrollY,t0=n,T=450;
+  (function f(t){const u=Math.min(1,(t-t0)/T),z=1-(1-u)**3;scrollTo(0,a+(to-a)*z);if(u<1)requestAnimationFrame(f);else{H.style.scrollSnapType='';lock=0}})(t0)},{passive:false});
  addEventListener('mouseup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;const k=Math.round(s0/innerHeight)-(Math.abs(dy)>30?Math.sign(dy):0),
   to=Math.max(0,Math.min(H.scrollHeight-innerHeight,k*innerHeight)),a=scrollY,t0=performance.now(),T=Math.max(250,Math.min(600,Math.abs(to-a)*.9));
   (function f(t){const u=Math.min(1,(t-t0)/T),q=1-(1-u)**3;scrollTo(0,a+(to-a)*q);u<1?anim=requestAnimationFrame(f):H.style.scrollSnapType=''})(t0)})})();
