@@ -102,7 +102,7 @@ body.locked{overflow:hidden}
 .wxm{--trl:4.15%;--trr:4.15%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--trl),#000 calc(100% - var(--trr)),transparent)}}
 @media (max-width:430px){.wx{display:none}}
 </style></head><body class="locked"><div id="bg"></div><main id="m"></main>
-<div id="sc"><canvas id="scw"></canvas><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas><canvas id="spk"></canvas><div id="sct"><span>SCRATCH THIS</span></div></div></div>
+<div id="sc"><canvas id="scw"></canvas><div id="box"><img id="f01s" data-src="f01.webp" alt=""><div id="rev"><div><img data-src="f02.webp" alt=""><img data-src="f03.webp" alt="" style="top:100%"></div></div><canvas id="scr"></canvas><canvas id="spk"></canvas><div id="sct" style="display:none"><span>SCRATCH THIS</span></div></div></div>
 <div id="ld"><img src="logo.webp" alt="" style="width:64px;height:auto;margin-bottom:6px"><span>loading</span><i><b></b></i></div>
 <script>(()=>{// loader waits only for the closed envelope (frame 0 + bg); frames, flap/body and folds stream in behind it, and the tap waits for them
 const L=['env/000.webp','env/bg.webp?v=f3'];let n=0;const ld=document.getElementById('ld'),bar=ld.querySelector('b');bar.style.transition='none';const t0=performance.now();(function f(t){const p=Math.min(n/L.length,(t-t0)/1250);bar.style.width=p*100+'%';if(p<1&&ld.isConnected)requestAnimationFrame(f)})(t0);  /* bar always fills over >=1.25s, never ahead of what has loaded */window.preloaded=Promise.all(L.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{}).then(()=>{++n})}).concat(Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]),new Promise(r=>setTimeout(r,1000)))).then(()=>new Promise(r=>setTimeout(r,250)))  /* loader shows at least 1s */.then(()=>{['flap','body','card'].forEach(id=>{const i=document.getElementById(id);i.src=i.dataset.src});ld.style.opacity=0;setTimeout(()=>ld.remove(),550)})})()</script>
@@ -219,7 +219,7 @@ function seaDraw(S,t){const {c,im,mk}=S,W=c.clientWidth,H=c.clientHeight;if(!GL|
 function seaTick(now){seaRAF=0;const live=SEA.filter(S=>S.on&&!S.dead);if(!live.length)return;
  if(now-seaLast>=32){seaLast=now;for(const S of live)seaDraw(S,now/1000)}seaRAF=requestAnimationFrame(seaTick)}
 function cta(d,i){const r=HOT[i].r,e=document.createElement('div');e.className='fx ctash';e.style.cssText+=fxp(...r)+(i==7?';animation-delay:-2s':i==10?';animation-delay:-4s':'')+';--sc:'+{7:'rgba(255,170,175,.85)',10:'rgba(235,175,235,.8)',11:'rgba(255,190,150,.85)'}[i];d.appendChild(e)}
-function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1207b`;let tries=0;im.dataset.f=i;
+function loadFolds(){for(let i=2;i<N;i++){const im=new Image(),nn=String(i).padStart(2,'0'),src=`f${nn}.webp?v=1214a`;let tries=0;im.dataset.f=i;
     // iOS Safari: hide until loaded and retry on error, so a failed load never shows the "?" icon
     const first=i<5?src:`t/f${nn}.webp`;im.style.opacity=0;im.onload=()=>{im.style.opacity=''};im.onerror=()=>{if(++tries<4)setTimeout(()=>im.src=first+'?r='+tries,600*tries)};im.src=first;
     if(i>=5){im._job=full(im,src);Q.push(im._job);near.observe(im);if(i==7)Q.push(()=>Promise.all(PET.map((p,k)=>{p.src=`petals/p${k}.webp`;return p.decode().catch(()=>{})})))}
@@ -267,7 +267,7 @@ function petalShower(){PET.forEach((p,k)=>{if(!p.src)p.src=`petals/p${k}.webp`})
       if(!p.im.complete||!p.im.naturalWidth)continue;const a=p.im.naturalHeight/p.im.naturalWidth;
       c.save();c.translate(x,p.y);c.rotate(p.r);c.scale(1,.35+.65*Math.abs(Math.cos(p.fl)));c.drawImage(p.im,-p.s/2,-p.s*a/2,p.s,p.s*a);c.restore()}
     praf=pets.length?requestAnimationFrame(step):0;if(!praf)c.clearRect(0,0,W,H)};praf=requestAnimationFrame(step)}}
-const HOT={7:{r:[96,293,210,39],label:'Shower petals',fn:()=>petalShower()},10:{r:[40,440,219,39],label:'Open in Maps: Sheraton Hua Hin',href:'https://www.google.com/maps/search/?api=1&query=Sheraton+Hua+Hin+Resort+%26+Spa'},11:{r:[50,265,302,39],label:'WhatsApp our RSVP team',href:'https://wa.me/66998163051'}};
+const HOT={7:{r:[96,362,210,39],label:'Shower petals',fn:()=>petalShower()},10:{r:[40,440,219,39],label:'Open in Maps: Sheraton Hua Hin',href:'https://www.google.com/maps/search/?api=1&query=Sheraton+Hua+Hin+Resort+%26+Spa'},11:{r:[50,265,302,39],label:'WhatsApp our RSVP team',href:'https://wa.me/66998163051'}};
 
 // ---- envelope intro ----
 // Geometry in clip pixels (1080x1920): envelope body x 158..921, hinge y 716, bottom ~1770.
